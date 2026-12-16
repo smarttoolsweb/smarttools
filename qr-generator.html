@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator - SmartTools</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#172554;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;background:#ffffff22;padding:9px 13px;border-radius:8px}
+main{max-width:750px;margin:24px auto;padding:0 14px}
+.card{background:white;padding:19px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0000000b}
+h2{font-size:20px;margin:0 0 15px}
+label{display:block;font-size:14px;font-weight:bold;margin:13px 0 6px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white}
+textarea{resize:vertical;min-height:90px}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.primary{background:#2563eb;color:white}
+.green{background:#059669;color:white}
+.secondary{background:#e2e8f0;color:#172033}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13px;color:#64748b;line-height:1.5}
+#qrResult{display:none;text-align:center}
+#qrCanvas{max-width:100%;height:auto;background:white;border:1px solid #e2e8f0;border-radius:8px;padding:8px}
+#status{font-size:14px;color:#2563eb;margin-top:12px}
+input[type=color]{height:45px;padding:4px}
+@media(max-width:500px){.card{padding:15px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>SmartTools</strong>
+<a href="index.html">⌂ Home</a>
+</header>
+
+<main>
+
+<div class="card">
+<h2>QR Code Generator</h2>
+
+<label>QR Code Type</label>
+<select id="type">
+<option value="text">Text / URL</option>
+<option value="wifi">Wi-Fi</option>
+<option value="phone">Phone Number</option>
+<option value="email">Email</option>
+</select>
+
+<div id="textFields">
+<label>Enter Text or URL</label>
+<textarea id="text" placeholder="Enter your text or website URL..."></textarea>
+</div>
+
+<div id="wifiFields" style="display:none">
+<label>Wi-Fi Name (SSID)</label>
+<input id="ssid" placeholder="Enter Wi-Fi name">
+<label>Wi-Fi Password</label>
+<input id="password" placeholder="Enter Wi-Fi password">
+<label>Security</label>
+<select id="security">
+<option value="WPA">WPA/WPA2</option>
+<option value="WEP">WEP</option>
+<option value="nopass">No Password</option>
+</select>
+</div>
+
+<div id="phoneFields" style="display:none">
+<label>Phone Number</label>
+<input id="phone" type="tel" placeholder="+91 9876543210">
+</div>
+
+<div id="emailFields" style="display:none">
+<label>Email Address</label>
+<input id="email" type="email" placeholder="example@email.com">
+<label>Subject</label>
+<input id="subject" placeholder="Email subject">
+</div>
+
+<div class="row">
+<div>
+<label>QR Size</label>
+<select id="size">
+<option value="200">200 × 200</option>
+<option value="300" selected>300 × 300</option>
+<option value="500">500 × 500</option>
+<option value="800">800 × 800</option>
+</select>
+</div>
+<div>
+<label>Error Correction</label>
+<select id="correction">
+<option value="L">Low</option>
+<option value="M" selected>Medium</option>
+<option value="Q">Quartile</option>
+<option value="H">High</option>
+</select>
+</div>
+</div>
+
+<div class="row">
+<div>
+<label>QR Color</label>
+<input type="color" id="dark" value="#000000">
+</div>
+<div>
+<label>Background Color</label>
+<input type="color" id="light" value="#ffffff">
+</div>
+</div>
+
+<div class="actions">
+<button class="primary" id="generate">Generate QR Code</button>
+<button class="secondary" id="reset">Reset</button>
+</div>
+
+<div id="status"></div>
+</div>
+
+<div class="card" id="qrResult">
+<h2>Your QR Code</h2>
+<canvas id="qrCanvas"></canvas>
+<p class="note">Scan this QR code using your phone camera.</p>
+<div class="actions" style="justify-content:center">
+<button class="green" id="download">Download PNG</button>
+</div>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+
+<script>
+const type=document.getElementById("type");
+const textFields=document.getElementById("textFields");
+const wifiFields=document.getElementById("wifiFields");
+const phoneFields=document.getElementById("phoneFields");
+const emailFields=document.getElementById("emailFields");
+const status=document.getElementById("status");
+const result=document.getElementById("qrResult");
+const canvas=document.getElementById("qrCanvas");
+
+type.addEventListener("change",function(){
+ textFields.style.display=this.value==="text"?"block":"none";
+ wifiFields.style.display=this.value==="wifi"?"block":"none";
+ phoneFields.style.display=this.value==="phone"?"block":"none";
+ emailFields.style.display=this.value==="email"?"block":"none";
+ status.textContent="";
+});
+
+function getQRData(){
+
+ if(type.value==="text"){
+  return document.getElementById("text").value.trim();
+ }
+
+ if(type.value==="wifi"){
+  const ssid=document.getElementById("ssid").value;
+  const password=document.getElementById("password").value;
+  const security=document.getElementById("security").value;
+
+  if(!ssid.trim())return "";
+
+  function escapeWifi(value){
+   return value.replace(/([\\;,:"])/g,"\\$1");
+  }
+
+  return "WIFI:T:"+security+
+   ";S:"+escapeWifi(ssid)+
+   ";P:"+escapeWifi(security==="nopass"?"":password)+
+   ";;";
+ }
+
+ if(type.value==="phone"){
+  const phone=document.getElementById("phone").value.trim();
+  return phone?"tel:"+phone:"";
+ }
+
+ if(type.value==="email"){
+  const email=document.getElementById("email").value.trim();
+  const subject=document.getElementById("subject").value.trim();
+
+  if(!email)return "";
+
+  return "mailto:"+email+
+   "?subject="+encodeURIComponent(subject);
+ }
+
+ return "";
+}
+
+document.getElementById("generate").onclick=async function(){
+
+ const data=getQRData();
+
+ if(!data){
+  status.textContent="Please enter the required information.";
+  result.style.display="none";
+  return;
+ }
+
+ if(!window.QRCode){
+  status.textContent="QR library load nahi hui. Internet check karke reload karein.";
+  return;
+ }
+
+ try{
+  await QRCode.toCanvas(canvas,data,{
+   width:Number(document.getElementById("size").value),
+   margin:2,
+   errorCorrectionLevel:document.getElementById("correction").value,
+   color:{
+    dark:document.getElementById("dark").value,
+    light:document.getElementById("light").value
+   }
+  });
+
+  result.style.display="block";
+  status.textContent="QR Code successfully generated!";
+
+ }catch(error){
+  status.textContent="QR Code generate nahi ho paya. Dobara try karein.";
+ }
+};
+
+document.getElementById("download").onclick=function(){
+ const link=document.createElement("a");
+ link.download="SmartTools-QR-Code.png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
+};
+
+document.getElementById("reset").onclick=function(){
+
+ document.querySelectorAll("input,textarea").forEach(el=>{
+  if(el.type==="color")return;
+  el.value="";
+ });
+
+ document.getElementById("dark").value="#000000";
+ document.getElementById("light").value="#ffffff";
+ document.getElementById("size").value="300";
+ document.getElementById("correction").value="M";
+ document.getElementById("security").value="WPA";
+ type.value="text";
+
+ type.dispatchEvent(new Event("change"));
+ result.style.display="none";
+ status.textContent="";
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter - SmartTools</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#202437;
+ padding:18px;
+}
+
+.container{
+ max-width:500px;
+ margin:20px auto;
+ background:white;
+ padding:23px;
+ border-radius:20px;
+ box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+
+h1{
+ text-align:center;
+ font-size:26px;
+ margin-bottom:8px;
+}
+
+.subtitle{
+ text-align:center;
+ color:#777;
+ font-size:14px;
+ margin-bottom:25px;
+}
+
+label{
+ display:block;
+ font-weight:600;
+ margin:17px 0 9px;
+}
+
+select,input{
+ width:100%;
+ padding:13px;
+ border:1px solid #d9dce5;
+ border-radius:10px;
+ font-size:15px;
+ background:white;
+ outline:none;
+}
+
+select:focus,input:focus{
+ border-color:#6258e8;
+}
+
+.row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:18px;
+}
+
+.convert{
+ background:#6258e8;
+ color:white;
+}
+
+.swap{
+ background:#eceef5;
+ color:#333;
+}
+
+.result{
+ display:none;
+ margin-top:22px;
+ background:#f5f5ff;
+ padding:20px;
+ border-radius:14px;
+ text-align:center;
+}
+
+.result p{
+ color:#777;
+ font-size:14px;
+ margin-bottom:9px;
+}
+
+.result h2{
+ color:#6258e8;
+ font-size:25px;
+ word-break:break-word;
+}
+
+.result small{
+ display:block;
+ margin-top:10px;
+ color:#777;
+}
+
+.footer{
+ text-align:center;
+ color:#999;
+ font-size:12px;
+ margin-top:22px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Unit Converter</h1>
+<p class="subtitle">Convert different units instantly</p>
+
+<label for="category">Select Category</label>
+
+<select id="category" onchange="loadUnits()">
+ <option value="length">Length</option>
+ <option value="weight">Weight</option>
+ <option value="temperature">Temperature</option>
+ <option value="time">Time</option>
+ <option value="area">Area</option>
+</select>
+
+<label for="value">Enter Value</label>
+<input type="number" id="value" placeholder="Enter number" step="any">
+
+<div class="row">
+
+<div>
+<label for="from">From</label>
+<select id="from"></select>
+</div>
+
+<div>
+<label for="to">To</label>
+<select id="to"></select>
+</div>
+
+</div>
+
+<button class="convert" onclick="convert()">Convert Now</button>
+
+<button class="swap" onclick="swapUnits()">⇄ Swap Units</button>
+
+<div class="result" id="result">
+<p>Converted Result</p>
+<h2 id="answer">0</h2>
+<small id="formula"></small>
+</div>
+
+<p class="footer">SmartTools • Simple & Useful Tools</p>
+
+</div>
+
+<script>
+
+const units={
+
+length:{
+ "Meter":1,
+ "Kilometer":1000,
+ "Centimeter":0.01,
+ "Millimeter":0.001,
+ "Mile":1609.344,
+ "Yard":0.9144,
+ "Foot":0.3048,
+ "Inch":0.0254
+},
+
+weight:{
+ "Kilogram":1,
+ "Gram":0.001,
+ "Milligram":0.000001,
+ "Pound":0.45359237,
+ "Ounce":0.028349523125,
+ "Tonne":1000
+},
+
+time:{
+ "Second":1,
+ "Minute":60,
+ "Hour":3600,
+ "Day":86400,
+ "Week":604800
+},
+
+area:{
+ "Square Meter":1,
+ "Square Kilometer":1000000,
+ "Square Centimeter":0.0001,
+ "Square Foot":0.09290304,
+ "Square Yard":0.83612736,
+ "Acre":4046.8564224,
+ "Hectare":10000
+},
+
+temperature:{
+ "Celsius":"C",
+ "Fahrenheit":"F",
+ "Kelvin":"K"
+}
+
+};
+
+function loadUnits(){
+
+ const category=document.getElementById("category").value;
+ const from=document.getElementById("from");
+ const to=document.getElementById("to");
+
+ from.innerHTML="";
+ to.innerHTML="";
+
+ Object.keys(units[category]).forEach((unit,index)=>{
+
+  from.add(new Option(unit,unit));
+  to.add(new Option(unit,unit));
+
+ });
+
+ if(to.options.length>1){
+  to.selectedIndex=1;
+ }
+
+ document.getElementById("result").style.display="none";
+}
+
+function convertTemperature(value,from,to){
+
+ let celsius;
+
+ if(from==="Celsius") celsius=value;
+ if(from==="Fahrenheit") celsius=(value-32)*5/9;
+ if(from==="Kelvin") celsius=value-273.15;
+
+ if(to==="Celsius") return celsius;
+ if(to==="Fahrenheit") return (celsius*9/5)+32;
+ if(to==="Kelvin") return celsius+273.15;
+
+}
+
+function convert(){
+
+ const category=document.getElementById("category").value;
+ const value=Number(document.getElementById("value").value);
+ const from=document.getElementById("from").value;
+ const to=document.getElementById("to").value;
+
+ if(document.getElementById("value").value.trim()===""){
+  alert("Please enter a value!");
+  return;
+ }
+
+ if(!Number.isFinite(value)){
+  alert("Please enter a valid number!");
+  return;
+ }
+
+ if(category==="temperature" && from==="Kelvin" && value<0){
+  alert("Kelvin value cannot be below absolute zero!");
+  return;
+ }
+
+ let answer;
+
+ if(category==="temperature"){
+
+  answer=convertTemperature(value,from,to);
+
+ }else{
+
+  const baseValue=value*units[category][from];
+  answer=baseValue/units[category][to];
+
+ }
+
+ if(!Number.isFinite(answer)){
+  alert("Unable to convert this value.");
+  return;
+ }
+
+ const formatted=Number(answer.toPrecision(10)).toLocaleString("en-IN",{
+  maximumSignificantDigits:10
+ });
+
+ document.getElementById("answer").textContent=formatted+" "+to;
+
+ document.getElementById("formula").textContent=
+ value+" "+from+" = "+formatted+" "+to;
+
+ document.getElementById("result").style.display="block";
+
+}
+
+function swapUnits(){
+
+ const from=document.getElementById("from");
+ const to=document.getElementById("to");
+
+ const oldFrom=from.value;
+ from.value=to.value;
+ to.value=oldFrom;
+
+ document.getElementById("result").style.display="none";
+
+}
+
+loadUnits();
+
+</script>
+
+</body>
+</html>

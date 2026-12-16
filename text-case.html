@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Case Converter - SmartTools</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#202437;
+ padding:18px;
+}
+
+.container{
+ max-width:520px;
+ margin:20px auto;
+ background:white;
+ padding:23px;
+ border-radius:20px;
+ box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+
+h1{
+ text-align:center;
+ font-size:26px;
+ margin-bottom:8px;
+}
+
+.subtitle{
+ text-align:center;
+ color:#777;
+ font-size:14px;
+ margin-bottom:24px;
+}
+
+label{
+ display:block;
+ font-weight:600;
+ margin-bottom:10px;
+}
+
+textarea{
+ width:100%;
+ min-height:160px;
+ padding:15px;
+ border:1px solid #d9dce5;
+ border-radius:12px;
+ font-size:15px;
+ line-height:1.6;
+ resize:vertical;
+ outline:none;
+}
+
+textarea:focus{
+ border-color:#6258e8;
+}
+
+.counts{
+ display:flex;
+ justify-content:space-between;
+ color:#777;
+ font-size:13px;
+ margin-top:9px;
+}
+
+.section-title{
+ font-weight:bold;
+ margin:22px 0 12px;
+}
+
+.options{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.options button{
+ padding:13px 8px;
+ border:1px solid #e0e1eb;
+ background:#f7f7fc;
+ color:#333;
+ border-radius:10px;
+ font-size:14px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.options button:active{
+ background:#6258e8;
+ color:white;
+}
+
+.output-label{
+ margin-top:23px;
+}
+
+#output{
+ min-height:130px;
+ background:#f7f7fc;
+}
+
+.buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:15px;
+}
+
+.buttons button{
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.copy{
+ background:#6258e8;
+ color:white;
+}
+
+.clear{
+ background:#eceef5;
+ color:#333;
+}
+
+.message{
+ text-align:center;
+ color:#16a36a;
+ font-size:13px;
+ margin-top:12px;
+ min-height:17px;
+}
+
+.footer{
+ text-align:center;
+ color:#999;
+ font-size:12px;
+ margin-top:22px;
+}
+
+@media(max-width:350px){
+ .container{padding:16px}
+ .options button{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Text Case Converter</h1>
+<p class="subtitle">Convert your text into different cases</p>
+
+<label for="input">Enter Your Text</label>
+
+<textarea id="input" placeholder="Type or paste your text here..."></textarea>
+
+<div class="counts">
+ <span>Words: <b id="wordCount">0</b></span>
+ <span>Characters: <b id="charCount">0</b></span>
+</div>
+
+<p class="section-title">Choose Conversion</p>
+
+<div class="options">
+ <button onclick="convert('upper')">UPPERCASE</button>
+ <button onclick="convert('lower')">lowercase</button>
+ <button onclick="convert('title')">Title Case</button>
+ <button onclick="convert('sentence')">Sentence case</button>
+ <button onclick="convert('alternate')">aLtErNaTiNg cAsE</button>
+ <button onclick="convert('inverse')">InVeRsE CaSe</button>
+</div>
+
+<label class="output-label" for="output">Converted Text</label>
+
+<textarea id="output" placeholder="Your converted text will appear here..." readonly></textarea>
+
+<div class="buttons">
+ <button class="copy" onclick="copyText()">Copy Text</button>
+ <button class="clear" onclick="clearAll()">Clear All</button>
+</div>
+
+<p class="message" id="message"></p>
+
+<p class="footer">SmartTools • Simple & Useful Tools</p>
+
+</div>
+
+<script>
+
+const input=document.getElementById("input");
+const output=document.getElementById("output");
+
+input.addEventListener("input",updateCounts);
+
+function updateCounts(){
+ const text=input.value;
+ const words=text.trim()
+ ? text.trim().split(/\s+/u).length
+ : 0;
+
+ document.getElementById("wordCount").textContent=words;
+ document.getElementById("charCount").textContent=text.length;
+}
+
+function titleCase(text){
+ return text.toLowerCase().replace(/\b\p{L}/gu,
+  letter=>letter.toUpperCase());
+}
+
+function sentenceCase(text){
+ return text.toLowerCase().replace(
+  /(^\s*|[.!?।]\s+)(\p{L})/gu,
+  (match,space,letter)=>space+letter.toUpperCase()
+ );
+}
+
+function alternateCase(text){
+ let count=0;
+ return [...text].map(char=>{
+  if(/\p{L}/u.test(char)){
+   const result=count%2===0
+   ? char.toLowerCase()
+   : char.toUpperCase();
+   count++;
+   return result;
+  }
+  return char;
+ }).join("");
+}
+
+function inverseCase(text){
+ return [...text].map(char=>{
+  if(char===char.toUpperCase() &&
+     char!==char.toLowerCase()){
+   return char.toLowerCase();
+  }
+  if(char===char.toLowerCase() &&
+     char!==char.toUpperCase()){
+   return char.toUpperCase();
+  }
+  return char;
+ }).join("");
+}
+
+function convert(type){
+
+ const text=input.value;
+
+ if(!text.trim()){
+  document.getElementById("message").textContent=
+  "Please enter some text first!";
+  return;
+ }
+
+ let result="";
+
+ switch(type){
+  case "upper":
+   result=text.toUpperCase();
+   break;
+
+  case "lower":
+   result=text.toLowerCase();
+   break;
+
+  case "title":
+   result=titleCase(text);
+   break;
+
+  case "sentence":
+   result=sentenceCase(text);
+   break;
+
+  case "alternate":
+   result=alternateCase(text);
+   break;
+
+  case "inverse":
+   result=inverseCase(text);
+   break;
+ }
+
+ output.value=result;
+ document.getElementById("message").textContent=
+ "Text converted successfully!";
+}
+
+async function copyText(){
+
+ if(!output.value){
+  document.getElementById("message").textContent=
+  "Please convert some text first!";
+  return;
+ }
+
+ try{
+  if(navigator.clipboard && window.isSecureContext){
+   await navigator.clipboard.writeText(output.value);
+  }else{
+   output.select();
+   if(!document.execCommand("copy")) throw new Error();
+  }
+
+  document.getElementById("message").textContent=
+  "Text copied successfully!";
+
+ }catch(error){
+  document.getElementById("message").textContent=
+  "Copy failed. Please copy manually.";
+ }
+}
+
+function clearAll(){
+ input.value="";
+ output.value="";
+ updateCounts();
+ document.getElementById("message").textContent="";
+ input.focus();
+}
+
+updateCounts();
+
+</script>
+
+</body>
+</html>

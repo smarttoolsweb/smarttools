@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Counter - SmartTools</title>
+
+<style>
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#202437;
+ padding:18px;
+}
+.container{
+ max-width:520px;
+ margin:20px auto;
+ background:white;
+ padding:22px;
+ border-radius:20px;
+ box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+h1{
+ text-align:center;
+ font-size:26px;
+ margin-bottom:8px;
+}
+.subtitle{
+ text-align:center;
+ color:#777;
+ font-size:14px;
+ margin-bottom:22px;
+}
+label{
+ display:block;
+ font-weight:600;
+ margin-bottom:10px;
+}
+textarea{
+ width:100%;
+ min-height:190px;
+ padding:15px;
+ border:1px solid #d9dce5;
+ border-radius:12px;
+ font-size:15px;
+ line-height:1.6;
+ resize:vertical;
+ outline:none;
+}
+textarea:focus{
+ border-color:#6258e8;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin-top:20px;
+}
+.stat{
+ background:#f5f5ff;
+ padding:17px 10px;
+ border-radius:13px;
+ text-align:center;
+}
+.stat h2{
+ font-size:25px;
+ color:#6258e8;
+ margin-bottom:5px;
+}
+.stat p{
+ color:#666;
+ font-size:13px;
+}
+.buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-top:20px;
+}
+button{
+ border:none;
+ border-radius:10px;
+ padding:14px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.copy{
+ background:#6258e8;
+ color:white;
+}
+.clear{
+ background:#eceef5;
+ color:#333;
+}
+.info{
+ background:#f5f5ff;
+ padding:15px;
+ border-radius:12px;
+ margin-top:18px;
+ font-size:14px;
+ line-height:1.8;
+}
+.info strong{
+ color:#6258e8;
+}
+.footer{
+ text-align:center;
+ color:#999;
+ font-size:12px;
+ margin-top:20px;
+}
+@media(max-width:350px){
+ .stat h2{font-size:21px}
+ .container{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Word Counter</h1>
+<p class="subtitle">Count words and characters instantly</p>
+
+<label for="textInput">Enter or Paste Your Text</label>
+
+<textarea id="textInput" placeholder="Start typing or paste your text here..."></textarea>
+
+<div class="stats">
+
+<div class="stat">
+<h2 id="words">0</h2>
+<p>Words</p>
+</div>
+
+<div class="stat">
+<h2 id="characters">0</h2>
+<p>Characters</p>
+</div>
+
+<div class="stat">
+<h2 id="noSpaces">0</h2>
+<p>Without Spaces</p>
+</div>
+
+<div class="stat">
+<h2 id="sentences">0</h2>
+<p>Sentences</p>
+</div>
+
+<div class="stat">
+<h2 id="paragraphs">0</h2>
+<p>Paragraphs</p>
+</div>
+
+<div class="stat">
+<h2 id="reading">0 sec</h2>
+<p>Reading Time</p>
+</div>
+
+</div>
+
+<div class="buttons">
+<button class="copy" onclick="copyText()">Copy Text</button>
+<button class="clear" onclick="clearText()">Clear Text</button>
+</div>
+
+<div class="info">
+<strong>Quick Information</strong><br>
+Words: <span id="infoWords">0</span><br>
+Characters: <span id="infoChars">0</span><br>
+Estimated Reading Time: <span id="infoReading">0 seconds</span>
+</div>
+
+<p class="footer">SmartTools • Simple & Useful Tools</p>
+
+</div>
+
+<script>
+
+const textInput = document.getElementById("textInput");
+
+function countText(){
+
+ const text = textInput.value;
+
+ // Word count
+ const trimmed = text.trim();
+ const words = trimmed ? trimmed.split(/\s+/u).length : 0;
+
+ // Character count
+ const characters = text.length;
+
+ // Characters without spaces
+ const noSpaces = text.replace(/\s/g,"").length;
+
+ // Sentence count
+ const sentences = trimmed
+ ? (trimmed.match(/[.!?।]+(?=\s|$)/g) || []).length
+ : 0;
+
+ // Paragraph count
+ const paragraphs = trimmed
+ ? trimmed.split(/\n\s*\n/).filter(p=>p.trim()).length
+ : 0;
+
+ // Reading time (200 words per minute)
+ const seconds = Math.ceil(words / 200 * 60);
+
+ let readingTime;
+ if(seconds < 60){
+  readingTime = seconds + " sec";
+ }else{
+  const minutes = Math.floor(seconds/60);
+  const remaining = seconds%60;
+  readingTime = remaining
+  ? minutes+" min "+remaining+" sec"
+  : minutes+" min";
+ }
+
+ document.getElementById("words").textContent = words;
+ document.getElementById("characters").textContent = characters;
+ document.getElementById("noSpaces").textContent = noSpaces;
+ document.getElementById("sentences").textContent = sentences;
+ document.getElementById("paragraphs").textContent = paragraphs;
+ document.getElementById("reading").textContent = readingTime;
+
+ document.getElementById("infoWords").textContent = words;
+ document.getElementById("infoChars").textContent = characters;
+ document.getElementById("infoReading").textContent = readingTime;
+}
+
+function copyText(){
+
+ if(!textInput.value.trim()){
+  alert("Please enter some text first!");
+  return;
+ }
+
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(textInput.value)
+  .then(()=>alert("Text copied successfully!"))
+  .catch(()=>fallbackCopy());
+ }else{
+  fallbackCopy();
+ }
+}
+
+function fallbackCopy(){
+ textInput.select();
+ const success = document.execCommand("copy");
+ if(success){
+  alert("Text copied successfully!");
+ }else{
+  alert("Copy failed. Please copy manually.");
+ }
+}
+
+function clearText(){
+ textInput.value="";
+ countText();
+ textInput.focus();
+}
+
+textInput.addEventListener("input",countText);
+
+countText();
+
+</script>
+
+</body>
+</html>

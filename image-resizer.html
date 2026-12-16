@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer - SmartTools</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#172033;
+}
+header{
+ background:#172554;
+ color:white;
+ padding:17px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header a{
+ color:white;
+ text-decoration:none;
+ background:#ffffff22;
+ padding:9px 13px;
+ border-radius:8px;
+}
+main{
+ max-width:750px;
+ margin:22px auto;
+ padding:0 14px;
+}
+.card{
+ background:white;
+ padding:18px;
+ border-radius:15px;
+ margin-bottom:16px;
+ box-shadow:0 3px 15px #0000000b;
+}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 12px}
+input,select,button{font:inherit}
+input[type=file]{
+ width:100%;
+ padding:12px;
+ border:1px dashed #94a3b8;
+ border-radius:9px;
+ background:#f8fafc;
+}
+input[type=number],select{
+ width:100%;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ margin-top:6px;
+ background:white;
+}
+label{
+ display:block;
+ font-size:14px;
+ font-weight:600;
+ margin:12px 0 5px;
+}
+.row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ background:#2563eb;
+ color:white;
+ font-weight:600;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{
+ background:#e2e8f0;
+ color:#172033;
+}
+.green{background:#059669}
+.info{
+ font-size:14px;
+ color:#475569;
+ margin-top:10px;
+ line-height:1.6;
+}
+.preview{
+ width:100%;
+ max-height:350px;
+ object-fit:contain;
+ display:block;
+ border-radius:9px;
+ margin-top:12px;
+ background:#f1f5f9;
+}
+.checkbox-row{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin-top:16px;
+ font-size:14px;
+}
+.checkbox-row input{width:18px;height:18px}
+.actions{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:16px;
+}
+#result{display:none}
+#settings{display:none}
+#status{
+ font-size:14px;
+ margin-top:12px;
+ color:#2563eb;
+}
+.presets{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:12px;
+}
+.presets button{
+ font-size:12px;
+ padding:9px 11px;
+ background:#e2e8f0;
+ color:#172033;
+}
+@media(max-width:520px){
+ .row{grid-template-columns:1fr}
+ main{margin:14px auto}
+ .card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <strong>SmartTools</strong>
+ <a href="index.html">⌂ Home</a>
+</header>
+
+<main>
+
+<div class="card">
+ <h2>Image Resizer</h2>
+ <input type="file" id="file" accept="image/*">
+ <div id="originalInfo" class="info"></div>
+ <img id="originalPreview" class="preview" style="display:none">
+</div>
+
+<div class="card" id="settings">
+
+ <h2>Resize Settings</h2>
+
+ <div class="row">
+  <div>
+   <label>Width (px)</label>
+   <input type="number" id="width" min="1" max="10000">
+  </div>
+
+  <div>
+   <label>Height (px)</label>
+   <input type="number" id="height" min="1" max="10000">
+  </div>
+ </div>
+
+ <label class="checkbox-row">
+  <input type="checkbox" id="lock" checked>
+  Lock Aspect Ratio
+ </label>
+
+ <div class="presets">
+  <button type="button" data-w="320" data-h="320">320 × 320</button>
+  <button type="button" data-w="640" data-h="480">640 × 480</button>
+  <button type="button" data-w="1280" data-h="720">1280 × 720</button>
+  <button type="button" data-w="1920" data-h="1080">1920 × 1080</button>
+ </div>
+
+ <label>Output Format</label>
+ <select id="format">
+  <option value="image/jpeg">JPG</option>
+  <option value="image/png">PNG</option>
+  <option value="image/webp">WebP</option>
+ </select>
+
+ <label>Image Quality: <span id="qualityValue">90%</span></label>
+ <input type="range" id="quality" min="10" max="100" value="90" style="width:100%">
+
+ <div class="actions">
+  <button id="resize">Resize Image</button>
+  <button class="secondary" id="reset">Reset</button>
+ </div>
+
+ <div id="status"></div>
+</div>
+
+<div class="card" id="result">
+ <h2>Resized Image</h2>
+ <img id="resultPreview" class="preview">
+ <div id="resultInfo" class="info"></div>
+ <div class="actions">
+  <button class="green" id="download">Download Image</button>
+ </div>
+</div>
+
+</main>
+
+<script>
+const fileInput=document.getElementById('file');
+const originalPreview=document.getElementById('originalPreview');
+const originalInfo=document.getElementById('originalInfo');
+const widthInput=document.getElementById('width');
+const heightInput=document.getElementById('height');
+const lockInput=document.getElementById('lock');
+
+let image=new Image();
+let originalFile=null;
+let originalUrl=null;
+let resultUrl=null;
+let resultBlob=null;
+let originalRatio=1;
+
+function formatSize(bytes){
+ if(bytes<1024*1024){
+  return (bytes/1024).toFixed(1)+' KB';
+ }
+ return (bytes/1024/1024).toFixed(2)+' MB';
+}
+
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('image/')){
+  alert('Please select a valid image.');
+  return;
+ }
+
+ originalFile=file;
+
+ if(originalUrl)URL.revokeObjectURL(originalUrl);
+ if(resultUrl)URL.revokeObjectURL(resultUrl);
+
+ originalUrl=URL.createObjectURL(file);
+ resultUrl=null;
+ resultBlob=null;
+
+ image=new Image();
+
+ image.onload=()=>{
+  originalRatio=image.naturalWidth/image.naturalHeight;
+
+  widthInput.value=image.naturalWidth;
+  heightInput.value=image.naturalHeight;
+
+  originalPreview.src=originalUrl;
+  originalPreview.style.display='block';
+
+  originalInfo.innerHTML=
+   'Original Size: '+formatSize(file.size)+
+   '<br>Dimensions: '+image.naturalWidth+' × '+image.naturalHeight+' px';
+
+  document.getElementById('settings').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('status').textContent='';
+ };
+
+ image.onerror=()=>{
+  alert('Image could not be loaded.');
+ };
+
+ image.src=originalUrl;
+});
+
+widthInput.addEventListener('input',()=>{
+ if(lockInput.checked){
+  const w=Number(widthInput.value);
+  if(w>0){
+   heightInput.value=Math.round(w/originalRatio);
+  }
+ }
+});
+
+heightInput.addEventListener('input',()=>{
+ if(lockInput.checked){
+  const h=Number(heightInput.value);
+  if(h>0){
+   widthInput.value=Math.round(h*originalRatio);
+  }
+ }
+});
+
+document.querySelectorAll('.presets button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const w=Number(button.dataset.w);
+  const h=Number(button.dataset.h);
+
+  lockInput.checked=false;
+  widthInput.value=w;
+  heightInput.value=h;
+ });
+});
+
+document.getElementById('quality').addEventListener('input',e=>{
+ document.getElementById('qualityValue').textContent=e.target.value+'%';
+});
+
+document.getElementById('resize').addEventListener('click',()=>{
+ if(!originalFile)return;
+
+ const w=Number(widthInput.value);
+ const h=Number(heightInput.value);
+
+ if(!w||!h||w<1||h<1||w>10000||h>10000){
+  document.getElementById('status').textContent=
+   'Please enter width and height between 1 and 10000.';
+  return;
+ }
+
+ const canvas=document.createElement('canvas');
+ canvas.width=w;
+ canvas.height=h;
+
+ const ctx=canvas.getContext('2d');
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+
+ ctx.drawImage(image,0,0,w,h);
+
+ const type=document.getElementById('format').value;
+ const quality=Number(document.getElementById('quality').value)/100;
+
+ document.getElementById('status').textContent='Resizing...';
+
+ canvas.toBlob(blob=>{
+  if(!blob){
+   document.getElementById('status').textContent='Resizing failed. Try again.';
+   return;
+  }
+
+  resultBlob=blob;
+
+  if(resultUrl)URL.revokeObjectURL(resultUrl);
+  resultUrl=URL.createObjectURL(blob);
+
+  document.getElementById('resultPreview').src=resultUrl;
+
+  document.getElementById('resultInfo').innerHTML=
+   'New Dimensions: '+w+' × '+h+' px'+
+   '<br>New File Size: '+formatSize(blob.size)+
+   '<br>Original File Size: '+formatSize(originalFile.size);
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('status').textContent='Image resized successfully!';
+
+ },type,quality);
+});
+
+document.getElementById('download').addEventListener('click',()=>{
+ if(!resultBlob)return;
+
+ const ext=resultBlob.type==='image/png'?'png':
+  resultBlob.type==='image/webp'?'webp':'jpg';
+
+ const link=document.createElement('a');
+ link.href=resultUrl;
+ link.download='smarttools-resized.'+ext;
+ link.click();
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+ fileInput.value='';
+ originalFile=null;
+ resultBlob=null;
+
+ if(originalUrl)URL.revokeObjectURL(originalUrl);
+ if(resultUrl)URL.revokeObjectURL(resultUrl);
+
+ originalUrl=null;
+ resultUrl=null;
+
+ originalPreview.style.display='none';
+ originalInfo.textContent='';
+ document.getElementById('settings').style.display='none';
+ document.getElementById('result').style.display='none';
+ document.getElementById('status').textContent='';
+});
+</script>
+
+</body>
+</html>

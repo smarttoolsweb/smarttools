@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator - SmartTools</title>
+
+<style>
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#202437;
+ padding:18px;
+}
+.container{
+ max-width:480px;
+ margin:20px auto;
+ background:white;
+ padding:24px;
+ border-radius:20px;
+ box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+h1{
+ text-align:center;
+ font-size:26px;
+ margin-bottom:8px;
+}
+.subtitle{
+ text-align:center;
+ color:#777;
+ font-size:14px;
+ margin-bottom:25px;
+}
+label{
+ display:block;
+ font-weight:600;
+ margin-bottom:10px;
+}
+input{
+ width:100%;
+ padding:14px;
+ border:1px solid #d9dce5;
+ border-radius:10px;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:18px;
+}
+.calculate{
+ background:#6258e8;
+ color:white;
+}
+.reset{
+ background:#eceef5;
+ color:#333;
+ margin-top:10px;
+}
+.result{
+ display:none;
+ margin-top:25px;
+}
+.age-card{
+ background:#f5f5ff;
+ padding:20px;
+ border-radius:15px;
+ text-align:center;
+}
+.age-card h2{
+ color:#6258e8;
+ font-size:30px;
+ margin-bottom:8px;
+}
+.age-card p{
+ color:#666;
+ font-size:14px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-top:15px;
+}
+.stat{
+ background:#f5f5ff;
+ padding:16px 10px;
+ border-radius:12px;
+ text-align:center;
+}
+.stat h3{
+ color:#6258e8;
+ font-size:23px;
+ margin-bottom:6px;
+}
+.stat p{
+ color:#666;
+ font-size:13px;
+}
+.birthday{
+ margin-top:15px;
+ padding:16px;
+ background:#eefaf4;
+ border-radius:12px;
+ text-align:center;
+ line-height:1.7;
+}
+.error{
+ color:#e04444;
+ text-align:center;
+ font-size:14px;
+ margin-top:12px;
+}
+.footer{
+ text-align:center;
+ color:#999;
+ font-size:12px;
+ margin-top:22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Age Calculator</h1>
+<p class="subtitle">Calculate your exact age easily</p>
+
+<label for="dob">Enter Your Date of Birth</label>
+<input type="date" id="dob">
+
+<button class="calculate" onclick="calculateAge()">
+Calculate Age
+</button>
+
+<p class="error" id="error"></p>
+
+<div class="result" id="result">
+
+<div class="age-card">
+<h2 id="mainAge">0 Years</h2>
+<p>Your Exact Age</p>
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<h3 id="years">0</h3>
+<p>Years</p>
+</div>
+
+<div class="stat">
+<h3 id="months">0</h3>
+<p>Months</p>
+</div>
+
+<div class="stat">
+<h3 id="days">0</h3>
+<p>Days</p>
+</div>
+
+<div class="stat">
+<h3 id="totalDays">0</h3>
+<p>Total Days</p>
+</div>
+
+</div>
+
+<div class="birthday">
+<strong>🎂 Next Birthday</strong>
+<p id="nextBirthday">-</p>
+</div>
+
+</div>
+
+<button class="reset" onclick="resetCalculator()">
+Reset
+</button>
+
+<p class="footer">SmartTools • Simple & Useful Tools</p>
+
+</div>
+
+<script>
+
+const dobInput=document.getElementById("dob");
+
+const today=new Date();
+
+const todayString=[
+ today.getFullYear(),
+ String(today.getMonth()+1).padStart(2,"0"),
+ String(today.getDate()).padStart(2,"0")
+].join("-");
+
+dobInput.max=todayString;
+
+function daysInMonth(year,month){
+ return new Date(year,month+1,0).getDate();
+}
+
+function addYearsClamped(date,years){
+ const year=date.getFullYear()+years;
+ const month=date.getMonth();
+ const day=Math.min(date.getDate(),daysInMonth(year,month));
+ return new Date(year,month,day);
+}
+
+function calculateAge(){
+
+ const error=document.getElementById("error");
+ const result=document.getElementById("result");
+
+ error.textContent="";
+ result.style.display="none";
+
+ if(!dobInput.value){
+  error.textContent="Please enter your date of birth.";
+  return;
+ }
+
+ const parts=dobInput.value.split("-").map(Number);
+ const birth=new Date(parts[0],parts[1]-1,parts[2]);
+ const now=new Date();
+ now.setHours(0,0,0,0);
+
+ if(birth>now){
+  error.textContent="Date of birth cannot be in the future.";
+  return;
+ }
+
+ let years=now.getFullYear()-birth.getFullYear();
+
+ if(addYearsClamped(birth,years)>now){
+  years--;
+ }
+
+ let anchor=addYearsClamped(birth,years);
+
+ let months=0;
+
+ while(months<11){
+  let nextMonth=new Date(
+   anchor.getFullYear(),
+   anchor.getMonth()+1,
+   1
+  );
+
+  const nextDate=new Date(
+   nextMonth.getFullYear(),
+   nextMonth.getMonth(),
+   Math.min(anchor.getDate(),daysInMonth(nextMonth.getFullYear(),nextMonth.getMonth()))
+  );
+
+  if(nextDate>now) break;
+
+  anchor=nextDate;
+  months++;
+ }
+
+ const days=Math.floor((now-anchor)/86400000);
+
+ const totalDays=Math.floor((now-birth)/86400000);
+
+ document.getElementById("mainAge").textContent=
+ years+" Years, "+months+" Months";
+
+ document.getElementById("years").textContent=years;
+ document.getElementById("months").textContent=months;
+ document.getElementById("days").textContent=days;
+ document.getElementById("totalDays").textContent=
+ totalDays.toLocaleString("en-IN");
+
+ // Next birthday
+ let nextYear=now.getFullYear();
+
+ let nextBirthday=new Date(
+  nextYear,
+  birth.getMonth(),
+  Math.min(birth.getDate(),daysInMonth(nextYear,birth.getMonth()))
+ );
+
+ if(nextBirthday<now){
+  nextYear++;
+  nextBirthday=new Date(
+   nextYear,
+   birth.getMonth(),
+   Math.min(birth.getDate(),daysInMonth(nextYear,birth.getMonth()))
+  );
+ }
+
+ const remaining=Math.ceil((nextBirthday-now)/86400000);
+
+ document.getElementById("nextBirthday").textContent=
+ remaining===0
+ ? "Happy Birthday! 🎉"
+ : remaining+" days remaining";
+
+ result.style.display="block";
+}
+
+function resetCalculator(){
+ dobInput.value="";
+ document.getElementById("result").style.display="none";
+ document.getElementById("error").textContent="";
+}
+
+</script>
+
+</body>
+</html>

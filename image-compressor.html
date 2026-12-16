@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Compressor - SmartTools</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#172033}
+header{background:#172554;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;background:#ffffff22;padding:9px 13px;border-radius:8px}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:white;padding:18px;border-radius:15px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}
+h2{font-size:19px;margin:0 0 14px}
+input,select,button{font:inherit}
+input[type=file]{width:100%;padding:12px;border:1px dashed #94a3b8;border-radius:9px;background:#f8fafc}
+input[type=number],select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;background:white}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:9px;padding:12px 16px;background:#2563eb;color:white;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#e2e8f0;color:#172033}
+.green{background:#059669}
+img{max-width:100%;display:block}
+.preview{width:100%;max-height:350px;object-fit:contain;border-radius:9px}
+.crop-stage{position:relative;width:100%;max-height:420px;margin:12px auto;background:#0f172a;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:10px;touch-action:pan-y}
+.crop-stage img{max-height:420px;width:auto;max-width:100%;object-fit:contain;pointer-events:none;user-select:none}
+.crop-box{position:absolute;border:2px solid #22c55e;box-shadow:0 0 0 9999px #0009;cursor:move;touch-action:none}
+.handle{position:absolute;width:30px;height:30px;border:3px solid white;background:#16a34a;border-radius:50%;z-index:5;touch-action:none;box-shadow:0 1px 6px #0009}
+.tl{left:-15px;top:-15px;cursor:nwse-resize}
+.tr{right:-15px;top:-15px;cursor:nesw-resize}
+.bl{left:-15px;bottom:-15px;cursor:nesw-resize}
+.br{right:-15px;bottom:-15px;cursor:nwse-resize}
+.crop-help{font-size:13px;color:#64748b;line-height:1.5}
+.info{font-size:14px;color:#475569;margin-top:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#result{display:none}
+#status{font-size:14px;margin-top:12px;color:#2563eb}
+@media(max-width:520px){.row{grid-template-columns:1fr}main{margin:14px auto}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+<strong>SmartTools</strong>
+<a href="index.html">⌂ Home</a>
+</header>
+
+<main>
+<div class="card">
+<h2>Image Compressor</h2>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+<div id="originalInfo" class="info"></div>
+<img id="originalPreview" class="preview" style="display:none;margin-top:12px">
+</div>
+
+<div class="card" id="cropSection" style="display:none">
+<h2>Crop Image</h2>
+<p class="crop-help">Green box ko drag karke move karein. Green gol handles ko drag karke crop area chhota ya bada karein.</p>
+<div class="crop-stage" id="stage">
+<img id="cropImage" alt="Crop preview">
+<div class="crop-box" id="cropBox">
+<div class="handle tl" data-corner="tl"></div>
+<div class="handle tr" data-corner="tr"></div>
+<div class="handle bl" data-corner="bl"></div>
+<div class="handle br" data-corner="br"></div>
+</div>
+</div>
+<button class="secondary" id="resetCrop">Reset Crop</button>
+</div>
+
+<div class="card" id="settings" style="display:none">
+<h2>Compression Settings</h2>
+<div class="row">
+<div>
+<label>Target File Size</label>
+<input type="number" id="target" min="1" value="200">
+</div>
+<div>
+<label>Unit</label>
+<select id="unit"><option value="KB">KB</option><option value="MB">MB</option></select>
+</div>
+</div>
+<label>Output Format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/webp">WebP</option>
+<option value="image/png">PNG</option>
+</select>
+<label>Image Quality: <span id="qualityValue">80%</span></label>
+<input type="range" id="quality" min="10" max="100" value="80" style="width:100%">
+<div class="actions">
+<button id="compress">Compress Image</button>
+<button class="secondary" id="resetAll">Reset All</button>
+</div>
+<div id="status"></div>
+</div>
+
+<div class="card" id="result">
+<h2>Compressed Image</h2>
+<img id="resultPreview" class="preview">
+<div id="resultInfo" class="info"></div>
+<div class="actions">
+<button class="green" id="download">Download Image</button>
+</div>
+</div>
+</main>
+
+<script>
+const fileInput=document.getElementById('file');
+const originalPreview=document.getElementById('originalPreview');
+const originalInfo=document.getElementById('originalInfo');
+const cropImage=document.getElementById('cropImage');
+const cropBox=document.getElementById('cropBox');
+const stage=document.getElementById('stage');
+
+let sourceImage=new Image();
+let originalFile=null;
+let originalUrl=null;
+let resultBlob=null;
+let crop={x:0,y:0,w:1,h:1};
+let drag=null;
+
+function formatSize(bytes){
+ return bytes<1024*1024?(bytes/1024).toFixed(1)+' KB':(bytes/1024/1024).toFixed(2)+' MB';
+}
+
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Please select an image');return}
+ originalFile=file;
+ if(originalUrl)URL.revokeObjectURL(originalUrl);
+ originalUrl=URL.createObjectURL(file);
+ originalPreview.src=originalUrl;
+ originalPreview.style.display='block';
+ originalInfo.textContent='Original Size: '+formatSize(file.size);
+ sourceImage=new Image();
+ sourceImage.onload=()=>{
+  cropImage.src=originalUrl;
+  document.getElementById('cropSection').style.display='block';
+  document.getElementById('settings').style.display='block';
+  document.getElementById('result').style.display='none';
+  resetCrop();
+ };
+ sourceImage.src=originalUrl;
+});
+
+function resetCrop(){
+ crop={x:0.04,y:0.04,w:0.92,h:0.92};
+ updateCropBox();
+}
+document.getElementById('resetCrop').onclick=resetCrop;
+
+function updateCropBox(){
+ const imgRect=cropImage.getBoundingClientRect();
+ const stageRect=stage.getBoundingClientRect();
+ const left=imgRect.left-stageRect.left;
+ const top=imgRect.top-stageRect.top;
+ cropBox.style.left=(left+crop.x*imgRect.width)+'px';
+ cropBox.style.top=(top+crop.y*imgRect.height)+'px';
+ cropBox.style.width=(crop.w*imgRect.width)+'px';
+ cropBox.style.height=(crop.h*imgRect.height)+'px';
+}
+window.addEventListener('resize',updateCropBox);
+cropImage.addEventListener('load',updateCropBox);
+
+cropBox.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ const corner=e.target.dataset.corner||null;
+ drag={
+  corner:corner,
+  startX:e.clientX,
+  startY:e.clientY,
+  original:{...crop}
+ };
+ cropBox.setPointerCapture(e.pointerId);
+});
+
+cropBox.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const rect=cropImage.getBoundingClientRect();
+ const dx=(e.clientX-drag.startX)/rect.width;
+ const dy=(e.clientY-drag.startY)/rect.height;
+ const min=.12;
+ let c={...drag.original};
+
+ if(!drag.corner){
+  c.x=Math.max(0,Math.min(1-c.w,c.x+dx));
+  c.y=Math.max(0,Math.min(1-c.h,c.y+dy));
+ }else{
+  if(drag.corner.includes('l')){
+   const right=c.x+c.w;
+   c.x=Math.max(0,Math.min(right-min,c.x+dx));
+   c.w=right-c.x;
+  }
+  if(drag.corner.includes('r')){
+   c.w=Math.max(min,Math.min(1-c.x,c.w+dx));
+  }
+  if(drag.corner.includes('t')){
+   const bottom=c.y+c.h;
+   c.y=Math.max(0,Math.min(bottom-min,c.y+dy));
+   c.h=bottom-c.y;
+  }
+  if(drag.corner.includes('b')){
+   c.h=Math.max(min,Math.min(1-c.y,c.h+dy));
+  }
+ }
+ crop=c;
+ updateCropBox();
+});
+cropBox.addEventListener('pointerup',()=>drag=null);
+cropBox.addEventListener('pointercancel',()=>drag=null);
+
+document.getElementById('quality').oninput=e=>{
+ document.getElementById('qualityValue').textContent=e.target.value+'%';
+};
+
+function getTargetBytes(){
+ let n=Number(document.getElementById('target').value);
+ if(!n||n<=0)return 0;
+ return n*(document.getElementById('unit').value==='MB'?1024*1024:1024);
+}
+
+function makeBlob(canvas,type,quality){
+ return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
+}
+
+document.getElementById('compress').onclick=async()=>{
+ if(!originalFile)return;
+ const status=document.getElementById('status');
+ const target=getTargetBytes();
+ if(!target){status.textContent='Please enter a valid target size.';return}
+ status.textContent='Compressing...';
+
+ const canvas=document.createElement('canvas');
+ const sx=Math.round(crop.x*sourceImage.naturalWidth);
+ const sy=Math.round(crop.y*sourceImage.naturalHeight);
+ const sw=Math.round(crop.w*sourceImage.naturalWidth);
+ const sh=Math.round(crop.h*sourceImage.naturalHeight);
+ canvas.width=sw;
+ canvas.height=sh;
+ const ctx=canvas.getContext('2d');
+ ctx.drawImage(sourceImage,sx,sy,sw,sh,0,0,sw,sh);
+
+ const type=document.getElementById('format').value;
+ let quality=Number(document.getElementById('quality').value)/100;
+ let blob=await makeBlob(canvas,type,quality);
+
+ if(type!=='image/png'){
+  for(let i=0;i<10&&blob&&blob.size>target&&quality>.1;i++){
+   quality=Math.max(.1,quality-.08);
+   blob=await makeBlob(canvas,type,quality);
+  }
+ }
+ if(!blob){status.textContent='Compression failed. Try another format.';return}
+ resultBlob=blob;
+ document.getElementById('resultPreview').src=URL.createObjectURL(blob);
+ document.getElementById('resultInfo').textContent=
+ 'New Size: '+formatSize(blob.size)+' | Original: '+formatSize(originalFile.size)+
+ ' | '+(blob.size<=target?'Target size achieved':'Target size not reached; try a larger target or smaller crop');
+ document.getElementById('result').style.display='block';
+ status.textContent='Done!';
+};
+
+document.getElementById('download').onclick=()=>{
+ if(!resultBlob)return;
+ const a=document.createElement('a');
+ const ext=resultBlob.type==='image/png'?'png':resultBlob.type==='image/webp'?'webp':'jpg';
+ a.href=URL.createObjectURL(resultBlob);
+ a.download='smarttools-compressed.'+ext;
+ a.click();
+};
+
+document.getElementById('resetAll').onclick=()=>{
+ fileInput.value='';
+ originalFile=null;
+ resultBlob=null;
+ if(originalUrl)URL.revokeObjectURL(originalUrl);
+ originalUrl=null;
+ originalPreview.style.display='none';
+ originalInfo.textContent='';
+ document.getElementById('cropSection').style.display='none';
+ document.getElementById('settings').style.display='none';
+ document.getElementById('result').style.display='none';
+ document.getElementById('status').textContent='';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to PNG Converter - SmartTools</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+}
+header{
+ background:#172554;
+ color:white;
+ padding:17px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header a{
+ color:white;
+ text-decoration:none;
+ background:#ffffff22;
+ padding:9px 13px;
+ border-radius:8px;
+}
+main{
+ max-width:750px;
+ margin:25px auto;
+ padding:0 14px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ margin-bottom:17px;
+ box-shadow:0 3px 14px #0000000b;
+}
+h2{font-size:20px;margin:0 0 15px}
+.upload{
+ display:block;
+ padding:25px 15px;
+ border:2px dashed #94a3b8;
+ border-radius:12px;
+ text-align:center;
+ background:#f8fafc;
+ cursor:pointer;
+}
+.upload input{display:none}
+.upload strong{
+ display:block;
+ color:#2563eb;
+ font-size:16px;
+ margin-bottom:8px;
+}
+.note{
+ color:#64748b;
+ font-size:13px;
+ line-height:1.5;
+}
+.info{
+ margin-top:14px;
+ font-size:14px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+.preview{
+ width:100%;
+ max-height:350px;
+ object-fit:contain;
+ background:#f1f5f9;
+ border-radius:10px;
+ margin-top:12px;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 17px;
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer;
+}
+.primary{background:#2563eb;color:white}
+.green{background:#059669;color:white}
+.secondary{background:#e2e8f0;color:#172033}
+button:disabled{opacity:.5}
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:17px;
+}
+#resultCard{display:none}
+#status{
+ margin-top:12px;
+ color:#2563eb;
+ font-size:14px;
+ line-height:1.5;
+}
+@media(max-width:500px){
+ .card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>SmartTools</strong>
+<a href="index.html">⌂ Home</a>
+</header>
+
+<main>
+
+<div class="card">
+<h2>JPG to PNG Converter</h2>
+
+<label class="upload">
+ <strong>＋ Choose JPG Image</strong>
+ <span class="note">Tap to select an image from your device</span>
+ <input type="file" id="fileInput" accept=".jpg,.jpeg,image/jpeg">
+</label>
+
+<div id="status"></div>
+<div class="info" id="fileInfo"></div>
+
+<img id="originalPreview" class="preview" style="display:none">
+
+<div class="actions">
+<button class="primary" id="convertBtn" disabled>
+Convert to PNG
+</button>
+<button class="secondary" id="resetBtn">Reset</button>
+</div>
+</div>
+
+<div class="card" id="resultCard">
+<h2>Converted PNG Image</h2>
+
+<img id="resultPreview" class="preview">
+
+<div class="info" id="resultInfo"></div>
+
+<div class="actions">
+<button class="green" id="downloadBtn">
+Download PNG
+</button>
+</div>
+</div>
+
+</main>
+
+<script>
+const fileInput=document.getElementById("fileInput");
+const originalPreview=document.getElementById("originalPreview");
+const fileInfo=document.getElementById("fileInfo");
+const status=document.getElementById("status");
+const convertBtn=document.getElementById("convertBtn");
+const resultCard=document.getElementById("resultCard");
+
+let selectedFile=null;
+let originalURL=null;
+let pngURL=null;
+let pngName="converted-image.png";
+
+function formatSize(bytes){
+ return bytes<1024*1024?
+ (bytes/1024).toFixed(2)+" KB":
+ (bytes/1024/1024).toFixed(2)+" MB";
+}
+
+fileInput.addEventListener("change",function(){
+
+ const file=this.files[0];
+
+ if(!file)return;
+
+ const extension=file.name.split(".").pop().toLowerCase();
+
+ if(!["jpg","jpeg"].includes(extension) &&
+    file.type!=="image/jpeg"){
+  status.textContent="Please select a JPG or JPEG image.";
+  this.value="";
+  return;
+ }
+
+ if(originalURL)URL.revokeObjectURL(originalURL);
+ if(pngURL)URL.revokeObjectURL(pngURL);
+
+ selectedFile=file;
+ originalURL=URL.createObjectURL(file);
+
+ originalPreview.src=originalURL;
+ originalPreview.style.display="block";
+
+ fileInfo.innerHTML=
+ "<b>File name:</b> "+file.name+
+ "<br><b>Original size:</b> "+formatSize(file.size);
+
+ status.textContent="Image successfully loaded.";
+ convertBtn.disabled=false;
+ resultCard.style.display="none";
+});
+
+convertBtn.addEventListener("click",function(){
+
+ if(!selectedFile)return;
+
+ status.textContent="Converting image...";
+
+ const img=new Image();
+
+ img.onload=function(){
+
+  try{
+
+   const canvas=document.createElement("canvas");
+   canvas.width=img.naturalWidth;
+   canvas.height=img.naturalHeight;
+
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(img,0,0);
+
+   canvas.toBlob(function(blob){
+
+    if(!blob){
+     status.textContent="Conversion failed. Please try another image.";
+     return;
+    }
+
+    if(pngURL)URL.revokeObjectURL(pngURL);
+
+    pngURL=URL.createObjectURL(blob);
+
+    pngName=selectedFile.name.replace(/\.[^/.]+$/,"")+".png";
+
+    document.getElementById("resultPreview").src=pngURL;
+
+    document.getElementById("resultInfo").innerHTML=
+     "<b>New format:</b> PNG"+
+     "<br><b>PNG size:</b> "+formatSize(blob.size)+
+     "<br><b>Dimensions:</b> "+canvas.width+" × "+canvas.height+" px";
+
+    resultCard.style.display="block";
+    status.textContent="Successfully converted to PNG!";
+
+   },"image/png");
+
+  }catch(error){
+   status.textContent="Something went wrong. Please try again.";
+  }
+ };
+
+ img.onerror=function(){
+  status.textContent="Image could not be opened.";
+ };
+
+ img.src=originalURL;
+});
+
+document.getElementById("downloadBtn").onclick=function(){
+
+ if(!pngURL)return;
+
+ const link=document.createElement("a");
+ link.href=pngURL;
+ link.download=pngName;
+ link.click();
+};
+
+document.getElementById("resetBtn").onclick=function(){
+
+ if(originalURL)URL.revokeObjectURL(originalURL);
+ if(pngURL)URL.revokeObjectURL(pngURL);
+
+ selectedFile=null;
+ originalURL=null;
+ pngURL=null;
+
+ fileInput.value="";
+ originalPreview.removeAttribute("src");
+ originalPreview.style.display="none";
+ fileInfo.innerHTML="";
+ status.textContent="";
+ convertBtn.disabled=true;
+ resultCard.style.display="none";
+};
+</script>
+
+</body>
+</html>

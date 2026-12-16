@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us - SmartTools</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+    color: #172033;
+}
+
+header {
+    background: #172b4d;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #42d6ad;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.hero {
+    background: linear-gradient(135deg,#172b4d,#246b83);
+    color: white;
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.hero h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #dceaf4;
+    line-height: 1.7;
+}
+
+.funny-line {
+    display: inline-block;
+    margin-top: 17px;
+    padding: 10px 16px;
+    background: #ffffff20;
+    color: #aaffdf;
+    border-radius: 25px;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+.contact-card {
+    background: white;
+    padding: 28px;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px #172b4d12;
+}
+
+.contact-card h2 {
+    color: #172b4d;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #26364e;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    outline: none;
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+input:focus, textarea:focus {
+    border-color: #16a085;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    border: none;
+    background: #172b4d;
+    color: white;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a085;
+}
+
+.notice {
+    background: #fff6e5;
+    color: #946313;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.funny-bottom {
+    text-align: center;
+    margin-top: 25px;
+    color: #946313;
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+footer {
+    background: #172b4d;
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+}
+
+footer p {
+    color: #bdcce0;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+footer a {
+    color: #42d6ad;
+    text-decoration: none;
+}
+
+@media(max-width:500px) {
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .contact-card {
+        padding: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Smart<span>Tools.</span></div>
+    <a href="index.html">← Back to Home</a>
+</header>
+
+<section class="hero">
+    <h1>Contact Us 📩</h1>
+    <p>Have a question, suggestion or feedback?</p>
+
+    <div class="funny-line">
+        Bina jhijhak message karo, hum bhoot nahi hain! 😂
+    </div>
+</section>
+
+<main class="container">
+
+    <div class="contact-card">
+
+        <h2>Send Us a Message</h2>
+
+        <p class="description">
+            We'd love to hear from you. Share your thoughts,
+            suggestions or report a problem with our tools.
+        </p>
+
+        <form id="contactForm">
+
+            <label for="name">Your Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label for="email">Your Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="message">Your Message</label>
+            <textarea
+                id="message"
+                placeholder="Write your message here..."
+                required
+            ></textarea>
+
+            <button type="submit">
+                Send Message ✉️
+            </button>
+
+        </form>
+
+        <div class="notice">
+            ℹ️ Contact form abhi demo mode mein hai.
+            Message abhi kisi server par send nahi hota.
+            Ise active karne ke liye baad mein email service connect karenge.
+        </div>
+
+    </div>
+
+    <div class="funny-bottom">
+        😂 Feedback achha ho ya bura,<br>
+        bas Calculator se apni narazgi mat nikalna!
+    </div>
+
+</main>
+
+<footer>
+    <div class="logo">Smart<span>Tools.</span></div>
+    <p>Simple • Fast • Useful</p>
+
+    <p style="margin-top:14px">
+        <a href="index.html">Home</a> |
+        <a href="about.html">About Us</a>
+    </p>
+
+    <p>© 2026 SmartTools. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById("contactForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    alert(
+        "Thanks for contacting SmartTools! 😊\n\n" +
+        "Your form is currently in demo mode. " +
+        "Messages are not being sent yet."
+    );
+
+    this.reset();
+});
+</script>
+
+</body>
+</html>
