@@ -4,8 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Image Resizer - SmartTools</title>
 
+  <title>Free Online Image Resizer - SmartTools</title>
+
+<meta name="description" content="Resize images online for free with SmartTools. Change image width and height, maintain aspect ratio, choose preset sizes and download images in JPG, PNG or WebP format.">
+  
 <style>
 *{box-sizing:border-box}
 body{
@@ -160,16 +163,29 @@ button:disabled{opacity:.5}
 <div class="card" id="settings">
 
  <h2>Resize Settings</h2>
+  <label>Measurement Unit</label>
+<select id="unit">
+ <option value="px">Pixels (px)</option>
+ <option value="cm">Centimetres (cm)</option>
+ <option value="in">Inches (in)</option>
+</select>
+
+<label>DPI (Print Resolution)</label>
+<select id="dpi">
+ <option value="72">72 DPI - Screen</option>
+ <option value="150">150 DPI - Medium Quality</option>
+ <option value="300" selected>300 DPI - Print Quality</option>
+</select>
 
  <div class="row">
   <div>
-   <label>Width (px)</label>
-   <input type="number" id="width" min="1" max="10000">
+  <label>Width (<span id="widthUnit">px</span>)</label>
+   <input type="number" id="width" min="1" max="12000">
   </div>
 
   <div>
-   <label>Height (px)</label>
-   <input type="number" id="height" min="1" max="10000">
+   <label>Height (<span id="heightUnit">px</span>)</label>
+   <input type="number" id="height" min="1" max="12000">
   </div>
  </div>
 
@@ -211,7 +227,57 @@ button:disabled{opacity:.5}
   <button class="green" id="download">Download Image</button>
  </div>
 </div>
+<div class="card">
+<h2>Free Online Image Resizer</h2>
 
+<p>
+SmartTools Image Resizer is a free online tool that helps you change the width and height of images easily. Resize images to your required dimensions while maintaining their original aspect ratio. You can also choose preset sizes and download images in JPG, PNG or WebP format.
+</p>
+
+<h3>How to Resize an Image?</h3>
+<ol>
+<li>Select an image from your device.</li>
+<li>Enter your desired width and height in pixels.</li>
+<li>Keep Lock Aspect Ratio enabled to maintain image proportions.</li>
+<li>Choose a preset size if needed.</li>
+<li>Select your preferred output format.</li>
+<li>Adjust image quality and click Resize Image.</li>
+<li>Download your resized image.</li>
+</ol>
+
+<h3>Supported Image Formats</h3>
+<ul>
+<li>JPG / JPEG</li>
+<li>PNG</li>
+<li>WebP</li>
+</ul>
+
+<h3>Why Use an Image Resizer?</h3>
+<ul>
+<li>Change image dimensions easily.</li>
+<li>Prepare images for websites and online forms.</li>
+<li>Resize photos for social media.</li>
+<li>Choose custom width and height.</li>
+<li>Download images in different formats.</li>
+</ul>
+
+<h3>Frequently Asked Questions</h3>
+
+<h4>Is this Image Resizer free?</h4>
+<p>Yes, you can resize images online for free.</p>
+
+<h4>What does Lock Aspect Ratio do?</h4>
+<p>It maintains the original proportions of your image when changing its width or height.</p>
+
+<h4>Which image formats are supported?</h4>
+<p>You can select JPG, PNG and WebP as output formats.</p>
+
+<h4>Can I resize an image to a custom size?</h4>
+<p>Yes, you can enter your own width and height in pixels.</p>
+
+<h4>Can I download the resized image?</h4>
+<p>Yes, you can download the resized image to your device.</p>
+</div>
 </main>
 
 <script>
@@ -228,6 +294,48 @@ let originalUrl=null;
 let resultUrl=null;
 let resultBlob=null;
 let originalRatio=1;
+  const unitInput = document.getElementById('unit');
+const dpiInput = document.getElementById('dpi');
+
+function toPixels(value) {
+ const unit = unitInput.value;
+ const dpi = Number(dpiInput.value);
+
+ if (unit === 'cm') return value * dpi / 2.54;
+ if (unit === 'in') return value * dpi;
+
+ return value;
+}
+
+function fromPixels(value) {
+ const unit = unitInput.value;
+ const dpi = Number(dpiInput.value);
+
+ if (unit === 'cm') return value * 2.54 / dpi;
+ if (unit === 'in') return value / dpi;
+
+ return value;
+}function updateUnitLabels() {
+ const unit = unitInput.value;
+ document.getElementById('widthUnit').textContent = unit;
+ document.getElementById('heightUnit').textContent = unit;
+}
+
+function updateDimensions() {
+ if (!image.naturalWidth || !image.naturalHeight) return;
+
+ widthInput.value = Number(fromPixels(image.naturalWidth).toFixed(2));
+ heightInput.value = Number(fromPixels(image.naturalHeight).toFixed(2));
+}
+
+unitInput.addEventListener('change', () => {
+ updateUnitLabels();
+ updateDimensions();
+});
+
+dpiInput.addEventListener('change', () => {
+ updateDimensions();
+});
 
 function formatSize(bytes){
  if(bytes<1024*1024){
@@ -259,8 +367,8 @@ fileInput.addEventListener('change',()=>{
  image.onload=()=>{
   originalRatio=image.naturalWidth/image.naturalHeight;
 
-  widthInput.value=image.naturalWidth;
-  heightInput.value=image.naturalHeight;
+  widthInput.value=Number(fromPixels(image.naturalWidth).toFixed(2));
+heightInput.value=Number(fromPixels(image.naturalHeight).toFixed(2));
 
   originalPreview.src=originalUrl;
   originalPreview.style.display='block';
@@ -305,8 +413,8 @@ document.querySelectorAll('.presets button').forEach(button=>{
   const h=Number(button.dataset.h);
 
   lockInput.checked=false;
-  widthInput.value=w;
-  heightInput.value=h;
+   widthInput.value=Number(fromPixels(w).toFixed(2));
+heightInput.value=Number(fromPixels(h).toFixed(2));
  });
 });
 
@@ -317,12 +425,12 @@ document.getElementById('quality').addEventListener('input',e=>{
 document.getElementById('resize').addEventListener('click',()=>{
  if(!originalFile)return;
 
- const w=Number(widthInput.value);
- const h=Number(heightInput.value);
+const w=Math.round(toPixels(Number(widthInput.value)));
+const h=Math.round(toPixels(Number(heightInput.value)));
 
- if(!w||!h||w<1||h<1||w>10000||h>10000){
+ if(!w||!h||w<1||h<1||w>12000||h>12000){
   document.getElementById('status').textContent=
-   'Please enter width and height between 1 and 10000.';
+   'Please enter width and height between 1 and 12000.';
   return;
  }
 
