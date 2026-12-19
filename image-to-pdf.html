@@ -1,182 +1,493 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Image to PDF - SmartTools</title>
+
+<title>Image to PDF Converter Online Free | Crop Images - SmartTools</title>
+<meta name="description" content="Convert multiple JPG, PNG and WebP images into one PDF online for free. Crop, rotate, reorder images and choose A4, A5, page orientation and margins.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="SmartTools">
+<meta name="theme-color" content="#172554">
+<meta name="keywords" content="Image to PDF, JPG to PDF, PNG to PDF, free PDF converter, crop image, multiple images to PDF">
+
+<link rel="canonical" href="https://smarttoolsweb.github.io/smarttools/image-to-pdf.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Image to PDF Converter - SmartTools">
+<meta property="og:description" content="Convert, crop and arrange multiple images into one PDF for free.">
+<meta property="og:url" content="https://smarttoolsweb.github.io/smarttools/image-to-pdf.html">
+<meta property="og:site_name" content="SmartTools">
+<meta name="twitter:card" content="summary">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#172033}
-header{background:#172554;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
-header a{color:white;text-decoration:none;background:#ffffff22;padding:9px 13px;border-radius:8px}
-main{max-width:800px;margin:22px auto;padding:0 14px}
-.card{background:white;padding:18px;border-radius:15px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#172033;
+}
+header{
+ background:#172554;
+ color:white;
+ padding:17px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header a{
+ color:white;
+ text-decoration:none;
+ background:#ffffff22;
+ padding:9px 13px;
+ border-radius:8px;
+}
+main{
+ max-width:850px;
+ margin:22px auto;
+ padding:0 14px;
+}
+.card{
+ background:white;
+ padding:18px;
+ border-radius:15px;
+ margin-bottom:16px;
+ box-shadow:0 3px 15px #0000000b;
+}
+h1{font-size:23px;margin:0 0 14px}
 h2{font-size:19px;margin:0 0 14px}
 input,select,button{font:inherit}
-input[type=file]{width:100%;padding:12px;border:1px dashed #94a3b8;border-radius:9px;background:#f8fafc}
-select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;background:white}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:0;border-radius:9px;padding:10px 13px;background:#2563eb;color:white;font-weight:600;cursor:pointer}
-button:disabled{opacity:.5}
+input[type=file]{
+ width:100%;
+ padding:12px;
+ border:1px dashed #94a3b8;
+ border-radius:9px;
+ background:#f8fafc;
+}
+label{
+ display:block;
+ font-size:14px;
+ font-weight:600;
+ margin:12px 0 5px;
+}
+select{
+ width:100%;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ margin-top:6px;
+ background:white;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:10px 13px;
+ background:#2563eb;
+ color:white;
+ font-weight:600;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#e2e8f0;color:#172033}
 .green{background:#059669}
-.upload-note,.info{font-size:13px;color:#64748b;margin-top:9px;line-height:1.5}
-.image-list{display:flex;flex-direction:column;gap:12px;margin-top:15px}
-.image-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #e2e8f0;border-radius:10px}
-.image-item img{width:75px;height:75px;object-fit:cover;border-radius:7px;background:#f1f5f9}
+.red{background:#dc2626}
+.upload-note,.info{
+ font-size:13px;
+ color:#64748b;
+ margin-top:9px;
+ line-height:1.5;
+}
+#status{
+ font-size:14px;
+ color:#2563eb;
+ margin-top:12px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.image-list{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ margin-top:15px;
+}
+.image-item{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px;
+ border:1px solid #e2e8f0;
+ border-radius:10px;
+}
+.image-item img{
+ width:75px;
+ height:75px;
+ object-fit:cover;
+ border-radius:7px;
+ background:#f1f5f9;
+}
 .image-details{flex:1;min-width:0}
-.image-name{font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.image-size{font-size:12px;color:#64748b;margin-top:5px}
-.item-actions{display:flex;flex-direction:column;gap:5px}
-.item-actions button{padding:7px 10px;font-size:12px}
-.remove{background:#fee2e2;color:#b91c1c}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-#status{font-size:14px;color:#2563eb;margin-top:12px;line-height:1.5}
+.image-name{
+ font-size:14px;
+ font-weight:600;
+ overflow-wrap:anywhere;
+}
+.image-size{
+ font-size:12px;
+ color:#64748b;
+ margin-top:5px;
+}
+.item-actions{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
+.item-actions button{
+ padding:7px 10px;
+ font-size:12px;
+}
+.actions{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:16px;
+}
+.row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.crop-modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0f172acc;
+ z-index:9999;
+ padding:12px;
+ align-items:center;
+ justify-content:center;
+}
+.crop-dialog{
+ width:min(100%,760px);
+ max-height:95vh;
+ overflow:auto;
+ background:white;
+ border-radius:14px;
+ padding:16px;
+}
+.crop-stage{
+ height:min(55vh,480px);
+ background:#e2e8f0;
+ overflow:hidden;
+ margin:12px 0;
+ border-radius:9px;
+}
+.crop-stage img{
+ display:block;
+ max-width:100%;
+}
+.crop-controls{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:12px;
+}
+.crop-controls button{
+ flex:1;
+ min-width:100px;
+}
+.seo-content{line-height:1.7;color:#334155}
+.seo-content h2{color:#172033}
+.seo-content h3{font-size:16px;color:#172033;margin-top:18px}
+.faq-item{padding:12px 0;border-bottom:1px solid #e2e8f0}
+.faq-item:last-child{border:0}
+
 @media(max-width:520px){
  main{margin:14px auto}
  .card{padding:15px}
  .row{grid-template-columns:1fr}
- .image-item{gap:8px}
+ .image-item{gap:8px;align-items:flex-start}
  .image-item img{width:60px;height:60px}
+ .item-actions button{padding:7px;font-size:11px}
 }
 </style>
+
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@graph":[
+  {
+   "@type":"WebApplication",
+   "name":"SmartTools Image to PDF Converter",
+   "url":"https://smarttoolsweb.github.io/smarttools/image-to-pdf.html",
+   "applicationCategory":"UtilitiesApplication",
+   "operatingSystem":"Any",
+   "description":"Free online image to PDF converter with cropping and page settings.",
+   "offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}
+  },
+  {
+   "@type":"FAQPage",
+   "mainEntity":[
+    {
+     "@type":"Question",
+     "name":"How do I convert images to PDF?",
+     "acceptedAnswer":{"@type":"Answer","text":"Select images, arrange them, choose PDF settings and tap Convert to PDF."}
+    },
+    {
+     "@type":"Question",
+     "name":"Can I crop images before conversion?",
+     "acceptedAnswer":{"@type":"Answer","text":"Yes, use the Crop button to crop, zoom and rotate images before making your PDF."}
+    },
+    {
+     "@type":"Question",
+     "name":"Which formats are supported?",
+     "acceptedAnswer":{"@type":"Answer","text":"Common browser-supported image formats such as JPG, PNG and WebP are supported."}
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
+
 <body>
 
 <header>
-<strong>SmartTools</strong>
-<a href="index.html">⌂ Home</a>
+ <strong>SmartTools</strong>
+ <a href="index.html">⌂ Home</a>
 </header>
 
 <main>
 
 <div class="card">
-<h2>Image to PDF Converter</h2>
-<input type="file" id="files" accept="image/*" multiple>
-<p class="upload-note">Ek ya ek se zyada images select karein. JPG, PNG aur WebP supported hain.</p>
-<div class="info" id="count">No images selected</div>
-<div id="status"></div>
+ <h1>Free Image to PDF Converter Online</h1>
+ <input type="file" id="files" accept="image/*" multiple>
+ <p class="upload-note">
+  Select one or multiple JPG, PNG or WebP images.
+  Maximum 50 images at a time.
+ </p>
+ <div class="info" id="count">No images selected</div>
+ <div id="status" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card" id="previewCard" style="display:none">
-<h2>Your Images</h2>
-<p class="upload-note">Up / Down se image ka order badlein.</p>
-<div class="image-list" id="imageList"></div>
-<div class="actions">
-<button class="secondary" id="clearAll">Remove All</button>
-</div>
+ <h2>Your Images</h2>
+ <p class="upload-note">Use Up and Down to arrange PDF pages.</p>
+ <div class="image-list" id="imageList"></div>
+ <div class="actions">
+  <button class="secondary" id="clearAll">Remove All</button>
+ </div>
 </div>
 
 <div class="card">
-<h2>PDF Settings</h2>
-<div class="row">
-<div>
-<label>Page Size</label>
-<select id="pageSize">
-<option value="a4">A4</option>
-<option value="a5">A5</option>
-<option value="original">Original Image Size</option>
-</select>
-</div>
-<div>
-<label>Orientation</label>
-<select id="orientation">
-<option value="portrait">Portrait</option>
-<option value="landscape">Landscape</option>
-</select>
-</div>
+ <h2>PDF Settings</h2>
+
+ <div class="row">
+  <div>
+   <label for="pageSize">Page Size</label>
+   <select id="pageSize">
+    <option value="a4">A4</option>
+    <option value="a5">A5</option>
+    <option value="original">Original Image Size</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="orientation">Orientation</label>
+   <select id="orientation">
+    <option value="portrait">Portrait</option>
+    <option value="landscape">Landscape</option>
+   </select>
+  </div>
+ </div>
+
+ <label for="margin">Page Margin</label>
+ <select id="margin">
+  <option value="10">Small (10 mm)</option>
+  <option value="20" selected>Medium (20 mm)</option>
+  <option value="30">Large (30 mm)</option>
+  <option value="0">No Margin</option>
+ </select>
+
+ <label for="fit">Image Fit</label>
+ <select id="fit">
+  <option value="contain">Fit Entire Image</option>
+  <option value="cover">Fill Page</option>
+ </select>
+
+ <div class="actions">
+  <button class="green" id="convert">Convert to PDF</button>
+ </div>
 </div>
 
-<label>Page Margin</label>
-<select id="margin">
-<option value="10">Small (10 mm)</option>
-<option value="20" selected>Medium (20 mm)</option>
-<option value="30">Large (30 mm)</option>
-<option value="0">No Margin</option>
-</select>
+<section class="card seo-content">
+ <h2>Convert Images to PDF Online for Free</h2>
+ <p>SmartTools helps you combine multiple photos into a single PDF document directly in your browser. Select images, arrange their order, crop them and create your PDF without installing an application.</p>
 
-<label>Image Fit</label>
-<select id="fit">
-<option value="contain">Fit Entire Image</option>
-<option value="cover">Fill Page</option>
-</select>
+ <h3>Crop and arrange photos</h3>
+ <p>Use the Crop option to adjust an image before conversion. You can zoom, rotate, remove images and change their order.</p>
 
-<div class="actions">
-<button class="green" id="convert">Convert to PDF</button>
-</div>
-</div>
+ <h3>Choose PDF page settings</h3>
+ <p>Select A4, A5 or original image size. Choose portrait or landscape orientation, set margins and select how images fit on each page.</p>
+
+ <h3>How to convert images into PDF</h3>
+ <ul>
+  <li>Select one or multiple images.</li>
+  <li>Preview and crop images if required.</li>
+  <li>Arrange the images in your preferred order.</li>
+  <li>Choose page size and other PDF settings.</li>
+  <li>Tap Convert to PDF to download your document.</li>
+ </ul>
+
+ <h3>Privacy</h3>
+ <p>Image processing and PDF creation happen in your browser. The page uses external libraries to provide PDF and cropping features.</p>
+</section>
+
+<section class="card seo-content">
+ <h2>Frequently Asked Questions</h2>
+
+ <div class="faq-item">
+  <h3>How do I convert multiple images into one PDF?</h3>
+  <p>Select multiple images, arrange them, choose settings and tap Convert to PDF.</p>
+ </div>
+
+ <div class="faq-item">
+  <h3>Can I crop an image before conversion?</h3>
+  <p>Yes. Tap Crop, adjust the selection and tap Apply Crop.</p>
+ </div>
+
+ <div class="faq-item">
+  <h3>Which image formats are supported?</h3>
+  <p>Common image formats such as JPG, PNG and WebP are supported when your browser can open them.</p>
+ </div>
+
+ <div class="faq-item">
+  <h3>Can I create an A4 PDF?</h3>
+  <p>Yes. Select A4 under Page Size.</p>
+ </div>
+</section>
 
 </main>
 
+<!-- Cropper Window -->
+<div class="crop-modal" id="cropModal">
+ <div class="crop-dialog">
+  <h2>Crop Image</h2>
+  <p class="upload-note">Drag the image to select the area you want to keep.</p>
+
+  <div class="crop-stage">
+   <img id="cropImage" alt="Image to crop">
+  </div>
+
+  <div class="crop-controls">
+   <button type="button" class="secondary" id="zoomOut">− Zoom</button>
+   <button type="button" class="secondary" id="zoomIn">+ Zoom</button>
+   <button type="button" class="secondary" id="rotateLeft">↶ Rotate</button>
+   <button type="button" class="secondary" id="rotateRight">↷ Rotate</button>
+  </div>
+
+  <div class="crop-controls">
+   <button type="button" class="secondary" id="cancelCrop">Cancel</button>
+   <button type="button" class="green" id="applyCrop">Apply Crop</button>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
-const fileInput=document.getElementById('files');
-const imageList=document.getElementById('imageList');
-const previewCard=document.getElementById('previewCard');
-const count=document.getElementById('count');
-const status=document.getElementById('status');
+"use strict";
 
-let images=[];
+const fileInput = document.getElementById("files");
+const imageList = document.getElementById("imageList");
+const previewCard = document.getElementById("previewCard");
+const count = document.getElementById("count");
+const status = document.getElementById("status");
 
-function sizeText(bytes){
- return bytes<1024*1024?
- (bytes/1024).toFixed(1)+' KB':
- (bytes/1024/1024).toFixed(2)+' MB';
+let images = [];
+let cropper = null;
+let cropIndex = -1;
+
+/* Show messages */
+function showStatus(message){
+ status.textContent = message;
 }
 
+/* File size */
+function sizeText(bytes){
+ if(bytes < 1024 * 1024){
+  return (bytes / 1024).toFixed(1) + " KB";
+ }
+ return (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+
+/* Read and validate image */
 function readFile(file){
  return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
+  const reader = new FileReader();
 
-  reader.onload=()=>{
-   const data=reader.result;
-   const testImage=new Image();
+  reader.onload = ()=>{
+   const data = reader.result;
+   const testImage = new Image();
 
-   testImage.onload=()=>{
+   testImage.onload = ()=>{
     resolve({
-     file:file,
+     name:file.name,
+     size:file.size,
      data:data,
      width:testImage.naturalWidth,
      height:testImage.naturalHeight
     });
    };
 
-   testImage.onerror=()=>{
-    reject(new Error(file.name+' image open nahi ho saki.'));
+   testImage.onerror = ()=>{
+    reject(new Error(file.name + " image open nahi ho saki."));
    };
 
-   testImage.src=data;
+   testImage.src = data;
   };
 
-  reader.onerror=()=>{
-   reject(new Error(file.name+' read nahi ho saki.'));
+  reader.onerror = ()=>{
+   reject(new Error(file.name + " read nahi ho saki."));
   };
 
   reader.readAsDataURL(file);
  });
 }
 
-fileInput.addEventListener('change',async function(){
- const selected=Array.from(fileInput.files);
+/* Upload images */
+fileInput.addEventListener("change",async function(){
 
- if(selected.length===0)return;
+ const selected = Array.from(fileInput.files || []);
 
- status.textContent='Images load ho rahi hain...';
+ if(selected.length === 0) return;
 
- let added=0;
- let errors=[];
+ const available = 50 - images.length;
 
- for(const file of selected){
+ if(available <= 0){
+  showStatus("Maximum 50 images allowed hain. Pehle kuch images remove karein.");
+  fileInput.value = "";
+  return;
+ }
+
+ const filesToLoad = selected.slice(0,available);
+
+ showStatus("Images load ho rahi hain...");
+
+ let added = 0;
+ let errors = [];
+
+ for(const file of filesToLoad){
   try{
-   if(!file.type.startsWith('image/')){
-    errors.push(file.name+' supported image nahi hai.');
+   if(!file.type.startsWith("image/")){
+    errors.push(file.name + " supported image nahi hai.");
     continue;
    }
 
-   const item=await readFile(file);
+   const item = await readFile(file);
    images.push(item);
    added++;
 
@@ -187,152 +498,309 @@ fileInput.addEventListener('change',async function(){
 
  renderImages();
 
- if(added>0){
-  status.textContent=added+' image(s) successfully added.';
+ if(added > 0){
+  showStatus(added + " image(s) successfully added.");
  }else{
-  status.textContent='Koi image add nahi hui. '+errors.join(' ');
+  showStatus("Koi image add nahi hui.");
  }
 
- if(errors.length>0){
-  status.textContent+=' '+errors.join(' ');
+ if(errors.length){
+  showStatus(status.textContent + " " + errors.join(" "));
  }
 
- fileInput.value='';
+ if(selected.length > available){
+  showStatus(status.textContent + " Maximum 50 images allowed hain.");
+ }
+
+ fileInput.value = "";
 });
 
+/* Render image list */
 function renderImages(){
- imageList.innerHTML='';
+
+ imageList.innerHTML = "";
 
  images.forEach((item,index)=>{
-  const div=document.createElement('div');
-  div.className='image-item';
 
-  const img=document.createElement('img');
-  img.src=item.data;
+  const div = document.createElement("div");
+  div.className = "image-item";
 
-  const details=document.createElement('div');
-  details.className='image-details';
+  const img = document.createElement("img");
+  img.src = item.data;
+  img.alt = item.name;
 
-  const name=document.createElement('div');
-  name.className='image-name';
-  name.textContent=(index+1)+'. '+item.file.name;
+  const details = document.createElement("div");
+  details.className = "image-details";
 
-  const size=document.createElement('div');
-  size.className='image-size';
-  size.textContent=sizeText(item.file.size)+
-   ' | '+item.width+' × '+item.height+' px';
+  const name = document.createElement("div");
+  name.className = "image-name";
+  name.textContent = (index + 1) + ". " + item.name;
+
+  const size = document.createElement("div");
+  size.className = "image-size";
+  size.textContent =
+   sizeText(item.size) + " | " +
+   item.width + " × " + item.height + " px";
 
   details.append(name,size);
 
-  const controls=document.createElement('div');
-  controls.className='item-actions';
+  const controls = document.createElement("div");
+  controls.className = "item-actions";
 
-  const up=document.createElement('button');
-  up.className='secondary';
-  up.textContent='↑ Up';
-  up.disabled=index===0;
-  up.onclick=()=>moveImage(index,-1);
+  const up = document.createElement("button");
+  up.className = "secondary";
+  up.textContent = "↑ Up";
+  up.disabled = index === 0;
+  up.onclick = ()=>moveImage(index,-1);
 
-  const down=document.createElement('button');
-  down.className='secondary';
-  down.textContent='↓ Down';
-  down.disabled=index===images.length-1;
-  down.onclick=()=>moveImage(index,1);
+  const down = document.createElement("button");
+  down.className = "secondary";
+  down.textContent = "↓ Down";
+  down.disabled = index === images.length - 1;
+  down.onclick = ()=>moveImage(index,1);
 
-  const remove=document.createElement('button');
-  remove.className='remove';
-  remove.textContent='Remove';
-  remove.onclick=()=>removeImage(index);
+  const crop = document.createElement("button");
+  crop.className = "green";
+  crop.textContent = "Crop";
+  crop.onclick = ()=>openCropper(index);
 
-  controls.append(up,down,remove);
+  const remove = document.createElement("button");
+  remove.className = "red";
+  remove.textContent = "Remove";
+  remove.onclick = ()=>removeImage(index);
+
+  controls.append(up,down,crop,remove);
   div.append(img,details,controls);
   imageList.appendChild(div);
  });
 
- previewCard.style.display=images.length?'block':'none';
+ previewCard.style.display = images.length ? "block" : "none";
 
- count.textContent=images.length?
- images.length+' image(s) selected':
- 'No images selected';
+ count.textContent = images.length
+  ? images.length + " image(s) selected"
+  : "No images selected";
 }
 
+/* Change image order */
 function moveImage(index,direction){
- const newIndex=index+direction;
 
- if(newIndex<0||newIndex>=images.length)return;
+ const newIndex = index + direction;
 
- [images[index],images[newIndex]]=
+ if(newIndex < 0 || newIndex >= images.length) return;
+
+ [images[index],images[newIndex]] =
  [images[newIndex],images[index]];
 
  renderImages();
 }
 
+/* Remove image */
 function removeImage(index){
  images.splice(index,1);
  renderImages();
 }
 
-document.getElementById('clearAll').onclick=()=>{
- images=[];
+/* Remove all */
+document.getElementById("clearAll").onclick = ()=>{
+ images = [];
  renderImages();
- status.textContent='';
+ showStatus("");
 };
 
+/* Open cropper */
+function openCropper(index){
+
+ if(!window.Cropper){
+  showStatus("Crop library load nahi hui. Internet check karke reload karein.");
+  return;
+ }
+
+ cropIndex = index;
+
+ const modal = document.getElementById("cropModal");
+ const cropImage = document.getElementById("cropImage");
+
+ if(cropper){
+  cropper.destroy();
+  cropper = null;
+ }
+
+ modal.style.display = "flex";
+
+ cropImage.onload = ()=>{
+  if(cropper) cropper.destroy();
+
+  cropper = new Cropper(cropImage,{
+   viewMode:1,
+   dragMode:"crop",
+   autoCropArea:0.85,
+   responsive:true,
+   background:false,
+   movable:true,
+   zoomable:true,
+   rotatable:true,
+   scalable:false
+  });
+ };
+
+ cropImage.src = images[index].data;
+}
+
+/* Close cropper */
+function closeCropper(){
+
+ document.getElementById("cropModal").style.display = "none";
+
+ if(cropper){
+  cropper.destroy();
+  cropper = null;
+ }
+
+ cropIndex = -1;
+}
+
+document.getElementById("cancelCrop").onclick = closeCropper;
+
+document.getElementById("zoomIn").onclick = ()=>{
+ if(cropper) cropper.zoom(0.1);
+};
+
+document.getElementById("zoomOut").onclick = ()=>{
+ if(cropper) cropper.zoom(-0.1);
+};
+
+document.getElementById("rotateLeft").onclick = ()=>{
+ if(cropper) cropper.rotate(-90);
+};
+
+document.getElementById("rotateRight").onclick = ()=>{
+ if(cropper) cropper.rotate(90);
+};
+
+/* Apply crop */
+document.getElementById("applyCrop").onclick = ()=>{
+
+ if(!cropper || cropIndex < 0) return;
+
+ const canvas = cropper.getCroppedCanvas({
+  imageSmoothingEnabled:true,
+  imageSmoothingQuality:"high"
+ });
+
+ if(!canvas){
+  showStatus("Crop nahi ho paya. Dobara try karein.");
+  return;
+ }
+
+ const item = images[cropIndex];
+
+ item.data = canvas.toDataURL("image/jpeg",0.94);
+ item.width = canvas.width;
+ item.height = canvas.height;
+
+ closeCropper();
+ renderImages();
+
+ showStatus("Image successfully cropped.");
+};
+
+/* Load image for PDF */
 function loadImage(data){
  return new Promise((resolve,reject)=>{
-  const img=new Image();
-  img.onload=()=>resolve(img);
-  img.onerror=reject;
-  img.src=data;
+  const img = new Image();
+  img.onload = ()=>resolve(img);
+  img.onerror = ()=>reject(new Error("Image load nahi ho saki."));
+  img.src = data;
  });
 }
 
-document.getElementById('convert').onclick=async()=>{
- if(images.length===0){
-  status.textContent='Please select at least one image.';
+/* Crop image to fill page */
+function makeCoverImage(img,targetRatio){
+
+ const canvas = document.createElement("canvas");
+ const ctx = canvas.getContext("2d");
+
+ let sx = 0;
+ let sy = 0;
+ let sw = img.naturalWidth;
+ let sh = img.naturalHeight;
+
+ const sourceRatio = sw / sh;
+
+ if(sourceRatio > targetRatio){
+  sw = sh * targetRatio;
+  sx = (img.naturalWidth - sw) / 2;
+ }else{
+  sh = sw / targetRatio;
+  sy = (img.naturalHeight - sh) / 2;
+ }
+
+ canvas.width = Math.round(sw);
+ canvas.height = Math.round(sh);
+
+ ctx.drawImage(
+  img,sx,sy,sw,sh,
+  0,0,canvas.width,canvas.height
+ );
+
+ return canvas.toDataURL("image/jpeg",0.94);
+}
+
+/* Convert to PDF */
+document.getElementById("convert").onclick = async()=>{
+
+ if(images.length === 0){
+  showStatus("Please select at least one image.");
   return;
  }
 
- if(!window.jspdf){
-  status.textContent='PDF library load nahi hui. Internet check karke page reload karein.';
+ if(!window.jspdf || !window.jspdf.jsPDF){
+  showStatus("PDF library load nahi hui. Internet check karke reload karein.");
   return;
  }
 
- const button=document.getElementById('convert');
- button.disabled=true;
- status.textContent='PDF ban rahi hai...';
+ const button = document.getElementById("convert");
+ button.disabled = true;
 
  try{
-  const {jsPDF}=window.jspdf;
 
-  const pageSize=document.getElementById('pageSize').value;
-  const orientation=document.getElementById('orientation').value;
-  const margin=Number(document.getElementById('margin').value);
-  const fit=document.getElementById('fit').value;
+  const {jsPDF} = window.jspdf;
 
-  let pdf=null;
+  const pageSize = document.getElementById("pageSize").value;
+  const orientation = document.getElementById("orientation").value;
+  const margin = Number(document.getElementById("margin").value);
+  const fit = document.getElementById("fit").value;
 
-  for(let i=0;i<images.length;i++){
-   status.textContent='Processing image '+(i+1)+' of '+images.length+'...';
+  let pdf = null;
 
-   const item=images[i];
-   const img=await loadImage(item.data);
+  for(let i = 0; i < images.length; i++){
 
-   let format=pageSize;
-   let pageOrientation=orientation;
+   showStatus("Processing image " + (i + 1) + " of " + images.length + "...");
 
-   if(pageSize==='original'){
-    format=[
-     img.naturalWidth*0.264583,
-     img.naturalHeight*0.264583
+   const img = await loadImage(images[i].data);
+
+   let format;
+   let pageOrientation = orientation;
+
+   if(pageSize === "a4"){
+    format = "a4";
+   }else if(pageSize === "a5"){
+    format = "a5";
+   }else{
+    format = [
+     img.naturalWidth * 25.4 / 96,
+     img.naturalHeight * 25.4 / 96
     ];
-    pageOrientation='portrait';
+    pageOrientation =
+     img.naturalWidth >= img.naturalHeight
+      ? "landscape"
+      : "portrait";
    }
 
    if(!pdf){
-    pdf=new jsPDF({
+    pdf = new jsPDF({
      orientation:pageOrientation,
-     unit:'mm',
+     unit:"mm",
      format:format,
      compress:true
     });
@@ -340,63 +808,71 @@ document.getElementById('convert').onclick=async()=>{
     pdf.addPage(format,pageOrientation);
    }
 
-   const pageWidth=pdf.internal.pageSize.getWidth();
-   const pageHeight=pdf.internal.pageSize.getHeight();
+   const pageWidth = pdf.internal.pageSize.getWidth();
+   const pageHeight = pdf.internal.pageSize.getHeight();
 
-   const availableWidth=Math.max(1,pageWidth-2*margin);
-   const availableHeight=Math.max(1,pageHeight-2*margin);
+   const safeMargin = Math.min(
+    margin,
+    Math.max(0,(Math.min(pageWidth,pageHeight)-2)/2)
+   );
 
-   const imageRatio=img.naturalWidth/img.naturalHeight;
-   const pageRatio=availableWidth/availableHeight;
+   const availableWidth = pageWidth - 2 * safeMargin;
+   const availableHeight = pageHeight - 2 * safeMargin;
 
-   let drawWidth,drawHeight;
+   const imageRatio = img.naturalWidth / img.naturalHeight;
+   const pageRatio = availableWidth / availableHeight;
 
-   if(fit==='contain'){
-    if(imageRatio>pageRatio){
-     drawWidth=availableWidth;
-     drawHeight=drawWidth/imageRatio;
+   let x,y,w,h;
+   let imageData = images[i].data;
+
+   if(fit === "contain"){
+
+    if(imageRatio > pageRatio){
+     w = availableWidth;
+     h = w / imageRatio;
     }else{
-     drawHeight=availableHeight;
-     drawWidth=drawHeight*imageRatio;
+     h = availableHeight;
+     w = h * imageRatio;
     }
+
+    x = safeMargin + (availableWidth - w) / 2;
+    y = safeMargin + (availableHeight - h) / 2;
+
    }else{
-    if(imageRatio>pageRatio){
-     drawHeight=availableHeight;
-     drawWidth=drawHeight*imageRatio;
-    }else{
-     drawWidth=availableWidth;
-     drawHeight=drawWidth/imageRatio;
-    }
+
+    imageData = makeCoverImage(img,pageRatio);
+    x = safeMargin;
+    y = safeMargin;
+    w = availableWidth;
+    h = availableHeight;
    }
 
-   const x=(pageWidth-drawWidth)/2;
-   const y=(pageHeight-drawHeight)/2;
-
-   const canvas=document.createElement('canvas');
-   canvas.width=img.naturalWidth;
-   canvas.height=img.naturalHeight;
-
-   const ctx=canvas.getContext('2d');
-   ctx.fillStyle='#ffffff';
-   ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,0,0);
-
-   const data=canvas.toDataURL('image/jpeg',0.92);
-
-   pdf.addImage(data,'JPEG',x,y,drawWidth,drawHeight);
+   pdf.addImage(
+    imageData,
+    "JPEG",
+    x,y,w,h,
+    undefined,
+    "FAST"
+   );
   }
 
-  pdf.save('SmartTools-Images.pdf');
-  status.textContent='PDF successfully created and downloaded!';
+  pdf.save("SmartTools-Images.pdf");
+  showStatus("PDF successfully created and downloaded!");
 
  }catch(error){
+
   console.error(error);
-  status.textContent='PDF create nahi ho payi. Dobara try karein.';
+  showStatus("PDF banane mein problem aayi: " + error.message);
+
+ }finally{
+
+  button.disabled = false;
  }
-
- button.disabled=false;
 };
-</script>
 
+/* Initial status */
+renderImages();
+
+</script>
 </body>
 </html>
