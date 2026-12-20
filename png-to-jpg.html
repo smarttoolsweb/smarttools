@@ -4,16 +4,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>PNG to JPG Converter - SmartTools</title>
 
+<meta name="description" content="Convert PNG images to JPG online for free with SmartTools. Crop images, adjust JPG quality, preview and download converted images easily.">
+
+<meta name="keywords" content="PNG to JPG converter, convert PNG to JPG online, free PNG to JPG converter, PNG to JPEG converter, crop PNG image">
+
+<link rel="canonical" href="https://smarttoolsweb.github.io/smarttools/png-to-jpg.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PNG to JPG Converter Online | SmartTools">
+<meta property="og:description" content="Convert and crop PNG images to JPG online for free. Adjust quality and download converted images easily.">
+<meta property="og:url" content="https://smarttoolsweb.github.io/smarttools/png-to-jpg.html">
+<meta property="og:site_name" content="SmartTools">
+
+<!-- Cropper.js CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#f1f5f9;
  color:#172033;
 }
+
 header{
  background:#172554;
  color:white;
@@ -22,6 +42,7 @@ header{
  justify-content:space-between;
  align-items:center;
 }
+
 header a{
  color:white;
  text-decoration:none;
@@ -29,11 +50,13 @@ header a{
  padding:9px 13px;
  border-radius:8px;
 }
+
 main{
  max-width:750px;
  margin:25px auto;
  padding:0 14px;
 }
+
 .card{
  background:white;
  padding:20px;
@@ -41,7 +64,34 @@ main{
  margin-bottom:17px;
  box-shadow:0 3px 14px #0000000b;
 }
-h2{font-size:20px;margin:0 0 15px}
+
+h1{
+ font-size:24px;
+ margin:0 0 12px;
+ color:#172033;
+ line-height:1.4;
+}
+
+h2{
+ font-size:20px;
+ margin:0 0 15px;
+}
+
+h3{
+ font-size:16px;
+ margin:18px 0 7px;
+ color:#172554;
+}
+
+.card p{
+ line-height:1.7;
+}
+
+.card ul{
+ padding-left:22px;
+ line-height:1.7;
+}
+
 .upload{
  display:block;
  padding:25px 15px;
@@ -51,24 +101,31 @@ h2{font-size:20px;margin:0 0 15px}
  background:#f8fafc;
  cursor:pointer;
 }
-.upload input{display:none}
+
+.upload input{
+ display:none;
+}
+
 .upload strong{
  display:block;
  color:#2563eb;
  font-size:16px;
  margin-bottom:8px;
 }
+
 .note{
  color:#64748b;
  font-size:13px;
  line-height:1.5;
 }
+
 .info{
  margin-top:14px;
  font-size:14px;
  line-height:1.7;
  overflow-wrap:anywhere;
 }
+
 .preview{
  width:100%;
  max-height:350px;
@@ -77,21 +134,43 @@ h2{font-size:20px;margin:0 0 15px}
  border-radius:10px;
  margin-top:12px;
 }
+
+.crop-container{
+ width:100%;
+ margin-top:15px;
+}
+
+.crop-container img{
+ display:block;
+ max-width:100%;
+ max-height:400px;
+}
+
+.crop-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:12px;
+}
+
 label.quality-label{
  display:block;
  font-size:14px;
  font-weight:bold;
  margin-top:17px;
 }
+
 input[type=range]{
  width:100%;
  margin-top:12px;
 }
+
 .quality-value{
  font-size:13px;
  color:#2563eb;
  margin-top:6px;
 }
+
 button{
  border:0;
  border-radius:9px;
@@ -100,25 +179,53 @@ button{
  font-size:14px;
  cursor:pointer;
 }
-.primary{background:#2563eb;color:white}
-.green{background:#059669;color:white}
-.secondary{background:#e2e8f0;color:#172033}
-button:disabled{opacity:.5}
+
+.primary{
+ background:#2563eb;
+ color:white;
+}
+
+.green{
+ background:#059669;
+ color:white;
+}
+
+.secondary{
+ background:#e2e8f0;
+ color:#172033;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
 .actions{
  display:flex;
  flex-wrap:wrap;
  gap:10px;
  margin-top:17px;
 }
-#resultCard{display:none}
+
+#resultCard{
+ display:none;
+}
+
 #status{
  margin-top:12px;
  color:#2563eb;
  font-size:14px;
  line-height:1.5;
 }
+
 @media(max-width:500px){
- .card{padding:16px}
+ .card{
+  padding:16px;
+ }
+
+ h1{
+  font-size:22px;
+ }
 }
 </style>
 </head>
@@ -132,55 +239,183 @@ button:disabled{opacity:.5}
 
 <main>
 
+<!-- MAIN CONVERTER -->
+
 <div class="card">
+
+<h1>Free PNG to JPG Converter Online</h1>
+
+<p>
+Convert PNG images to JPG format online for free with SmartTools.
+Crop your PNG image, adjust JPG image quality, preview your
+converted image, and download it easily.
+</p>
+
 <h2>PNG to JPG Converter</h2>
 
 <label class="upload">
- <strong>＋ Choose PNG Image</strong>
- <span class="note">Tap to select a PNG image from your device</span>
- <input type="file" id="fileInput" accept=".png,image/png">
+<strong>＋ Choose PNG Image</strong>
+<span class="note">Tap to select a PNG image from your device</span>
+<input type="file" id="fileInput" accept=".png,image/png">
 </label>
 
 <div id="status"></div>
+
 <div class="info" id="fileInfo"></div>
 
-<img id="originalPreview" class="preview" style="display:none">
+<!-- IMAGE CROP AREA -->
+
+<div class="crop-container" id="cropContainer" style="display:none;">
+
+<img id="originalPreview" alt="PNG image crop preview">
+
+<div class="crop-actions">
+
+<button class="primary" id="applyCropBtn" disabled>
+Apply Crop
+</button>
+
+<button class="secondary" id="resetCropBtn" disabled>
+Reset Crop
+</button>
+
+</div>
+
+<p class="note">
+Adjust the crop area by dragging or resizing the selection.
+</p>
+
+</div>
 
 <label class="quality-label">JPG Quality</label>
+
 <input type="range" id="quality" min="10" max="100" value="90">
+
 <div class="quality-value" id="qualityValue">90%</div>
 
 <div class="actions">
+
 <button class="primary" id="convertBtn" disabled>
 Convert to JPG
 </button>
-<button class="secondary" id="resetBtn">Reset</button>
+
+<button class="secondary" id="resetBtn">
+Reset
+</button>
+
 </div>
+
 </div>
+
+<!-- RESULT -->
 
 <div class="card" id="resultCard">
+
 <h2>Converted JPG Image</h2>
 
-<img id="resultPreview" class="preview">
+<img id="resultPreview" class="preview" alt="Converted JPG preview">
 
 <div class="info" id="resultInfo"></div>
 
 <div class="actions">
+
 <button class="green" id="downloadBtn">
 Download JPG
 </button>
+
 </div>
+
+</div>
+
+<!-- FEATURES -->
+
+<div class="card">
+
+<h2>Why Use Our PNG to JPG Converter?</h2>
+
+<ul>
+<li>Convert PNG images to JPG format online for free.</li>
+<li>Crop images before conversion.</li>
+<li>Adjust JPG image quality before conversion.</li>
+<li>Preview your converted JPG image instantly.</li>
+<li>Download converted images directly to your device.</li>
+<li>No software installation required.</li>
+</ul>
+
+</div>
+
+<!-- FAQ -->
+
+<div class="card">
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>1. How can I convert PNG to JPG online?</h3>
+
+<p>
+Select a PNG image, adjust the crop area if needed,
+set JPG quality, click Convert to JPG and download
+your converted image.
+</p>
+
+<h3>2. Is this PNG to JPG converter free?</h3>
+
+<p>
+Yes, SmartTools provides a free online PNG to JPG conversion tool.
+</p>
+
+<h3>3. Does JPG support transparency?</h3>
+
+<p>
+No, JPG does not support transparency. Transparent areas of PNG
+images are converted with a white background.
+</p>
+
+<h3>4. Can I crop my PNG image before conversion?</h3>
+
+<p>
+Yes, you can adjust the crop area and apply the crop
+before converting your image to JPG.
+</p>
+
+<h3>5. Can I adjust JPG image quality?</h3>
+
+<p>
+Yes, you can adjust JPG quality using the quality slider.
+</p>
+
+<h3>6. Are my images uploaded to a server?</h3>
+
+<p>
+The conversion code processes images in your browser using
+JavaScript and Canvas. No file upload mechanism was found
+in the inspected source code. Cropper.js is loaded from
+a third-party CDN.
+</p>
+
 </div>
 
 </main>
 
+<!-- Cropper.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
 <script>
+
 const fileInput=document.getElementById("fileInput");
 const originalPreview=document.getElementById("originalPreview");
+const cropContainer=document.getElementById("cropContainer");
 const fileInfo=document.getElementById("fileInfo");
 const status=document.getElementById("status");
+
 const convertBtn=document.getElementById("convertBtn");
+const applyCropBtn=document.getElementById("applyCropBtn");
+const resetCropBtn=document.getElementById("resetCropBtn");
+
 const resultCard=document.getElementById("resultCard");
+const resultPreview=document.getElementById("resultPreview");
+const resultInfo=document.getElementById("resultInfo");
+
 const quality=document.getElementById("quality");
 
 let selectedFile=null;
@@ -188,46 +423,188 @@ let originalURL=null;
 let jpgURL=null;
 let jpgName="converted-image.jpg";
 
+let cropper=null;
+let croppedCanvas=null;
+
 function formatSize(bytes){
- return bytes<1024*1024?
- (bytes/1024).toFixed(2)+" KB":
- (bytes/1024/1024).toFixed(2)+" MB";
+
+ return bytes<1024*1024
+ ? (bytes/1024).toFixed(2)+" KB"
+ : (bytes/1024/1024).toFixed(2)+" MB";
+
+}
+
+function clearURLs(){
+
+ if(originalURL){
+  URL.revokeObjectURL(originalURL);
+  originalURL=null;
+ }
+
+ if(jpgURL){
+  URL.revokeObjectURL(jpgURL);
+  jpgURL=null;
+ }
+
+}
+
+function destroyCropper(){
+
+ if(cropper){
+  cropper.destroy();
+  cropper=null;
+ }
+
+}
+
+function initializeCropper(){
+
+ destroyCropper();
+
+ croppedCanvas=null;
+
+ applyCropBtn.disabled=true;
+ resetCropBtn.disabled=true;
+
+ cropper=new Cropper(originalPreview,{
+
+  viewMode:1,
+  dragMode:"crop",
+  autoCropArea:0.8,
+  responsive:true,
+  background:false,
+  movable:true,
+  zoomable:true,
+  scalable:false,
+  rotatable:false,
+
+  ready:function(){
+
+   applyCropBtn.disabled=false;
+   resetCropBtn.disabled=false;
+
+  }
+
+ });
+
 }
 
 quality.addEventListener("input",function(){
+
  document.getElementById("qualityValue").textContent=this.value+"%";
+
 });
+
+// FILE SELECTION
 
 fileInput.addEventListener("change",function(){
 
  const file=this.files[0];
+
  if(!file)return;
 
  const extension=file.name.split(".").pop().toLowerCase();
 
  if(extension!=="png" && file.type!=="image/png"){
+
   status.textContent="Please select a PNG image.";
   this.value="";
   return;
+
  }
 
- if(originalURL)URL.revokeObjectURL(originalURL);
- if(jpgURL)URL.revokeObjectURL(jpgURL);
+ destroyCropper();
+
+ clearURLs();
 
  selectedFile=file;
+
+ croppedCanvas=null;
+
  originalURL=URL.createObjectURL(file);
 
- originalPreview.src=originalURL;
- originalPreview.style.display="block";
+ originalPreview.onload=function(){
 
- fileInfo.innerHTML=
- "<b>File name:</b> "+file.name+
- "<br><b>Original size:</b> "+formatSize(file.size);
+  cropContainer.style.display="block";
+
+  initializeCropper();
+
+ };
+
+ originalPreview.src=originalURL;
+
+ fileInfo.textContent=
+ "File name: "+file.name+
+ " | Original size: "+formatSize(file.size);
 
  status.textContent="PNG image successfully loaded.";
+
  convertBtn.disabled=false;
+
  resultCard.style.display="none";
+
 });
+
+// APPLY CROP
+
+applyCropBtn.addEventListener("click",function(){
+
+ if(!cropper)return;
+
+ try{
+
+  croppedCanvas=cropper.getCroppedCanvas({
+   imageSmoothingEnabled:true,
+   imageSmoothingQuality:"high"
+  });
+
+  if(!croppedCanvas){
+
+   status.textContent="Unable to crop image. Please try again.";
+   return;
+
+  }
+
+  destroyCropper();
+
+  originalPreview.src=croppedCanvas.toDataURL("image/png");
+
+  applyCropBtn.disabled=true;
+  resetCropBtn.disabled=false;
+
+  status.textContent="Crop applied successfully!";
+
+ }catch(error){
+
+  status.textContent="Cropping failed. Please try again.";
+
+ }
+
+});
+
+// RESET CROP
+
+resetCropBtn.addEventListener("click",function(){
+
+ if(!originalURL)return;
+
+ croppedCanvas=null;
+
+ destroyCropper();
+
+ originalPreview.onload=function(){
+
+  initializeCropper();
+
+ };
+
+ originalPreview.src=originalURL;
+
+ status.textContent="Original image restored. Adjust crop again.";
+
+});
+
+// CONVERT IMAGE
 
 convertBtn.addEventListener("click",function(){
 
@@ -235,93 +612,154 @@ convertBtn.addEventListener("click",function(){
 
  status.textContent="Converting image...";
 
- const img=new Image();
+ let canvas;
 
- img.onload=function(){
+ try{
 
-  try{
+  if(cropper){
 
-   const canvas=document.createElement("canvas");
-   canvas.width=img.naturalWidth;
-   canvas.height=img.naturalHeight;
+   canvas=cropper.getCroppedCanvas({
+    imageSmoothingEnabled:true,
+    imageSmoothingQuality:"high"
+   });
+
+  }else if(croppedCanvas){
+
+   canvas=croppedCanvas;
+
+  }else{
+
+   canvas=document.createElement("canvas");
+
+   canvas.width=originalPreview.naturalWidth;
+   canvas.height=originalPreview.naturalHeight;
 
    const ctx=canvas.getContext("2d");
 
-   // JPG transparency support nahi karta,
-   // isliye transparent area white rakhenge.
-   ctx.fillStyle="#ffffff";
-   ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,0,0);
+   if(!ctx){
 
-   const jpgQuality=Number(quality.value)/100;
+    status.textContent="Canvas is not supported by your browser.";
+    return;
 
-   canvas.toBlob(function(blob){
+   }
 
-    if(!blob){
-     status.textContent="Conversion failed. Please try again.";
-     return;
-    }
+   ctx.drawImage(originalPreview,0,0);
 
-    if(jpgURL)URL.revokeObjectURL(jpgURL);
-
-    jpgURL=URL.createObjectURL(blob);
-
-    jpgName=selectedFile.name.replace(/\.[^/.]+$/,"")+".jpg";
-
-    document.getElementById("resultPreview").src=jpgURL;
-
-    document.getElementById("resultInfo").innerHTML=
-     "<b>New format:</b> JPG"+
-     "<br><b>JPG size:</b> "+formatSize(blob.size)+
-     "<br><b>Dimensions:</b> "+canvas.width+" × "+canvas.height+" px";
-
-    resultCard.style.display="block";
-    status.textContent="Successfully converted to JPG!";
-
-   },"image/jpeg",jpgQuality);
-
-  }catch(error){
-   status.textContent="Something went wrong. Please try again.";
   }
- };
 
- img.onerror=function(){
-  status.textContent="Image could not be opened.";
- };
+  if(!canvas){
 
- img.src=originalURL;
+   status.textContent="Unable to prepare image. Please try again.";
+   return;
+
+  }
+
+  // JPG does not support transparency.
+  // Transparent areas will have a white background.
+
+  const finalCanvas=document.createElement("canvas");
+
+  finalCanvas.width=canvas.width;
+  finalCanvas.height=canvas.height;
+
+  const ctx=finalCanvas.getContext("2d");
+
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,finalCanvas.width,finalCanvas.height);
+
+  ctx.drawImage(canvas,0,0);
+
+  const jpgQuality=Number(quality.value)/100;
+
+  finalCanvas.toBlob(function(blob){
+
+   if(!blob){
+
+    status.textContent="Conversion failed. Please try again.";
+    return;
+
+   }
+
+   if(jpgURL){
+    URL.revokeObjectURL(jpgURL);
+   }
+
+   jpgURL=URL.createObjectURL(blob);
+
+   jpgName=selectedFile.name.replace(/\.[^/.]+$/,"")+".jpg";
+
+   resultPreview.src=jpgURL;
+
+   resultInfo.textContent=
+   "New format: JPG"+
+   " | JPG size: "+formatSize(blob.size)+
+   " | Dimensions: "+finalCanvas.width+" × "+finalCanvas.height+" px";
+
+   resultCard.style.display="block";
+
+   status.textContent="Successfully converted to JPG!";
+
+  },"image/jpeg",jpgQuality);
+
+ }catch(error){
+
+  status.textContent="Something went wrong. Please try again.";
+
+ }
+
 });
+
+// DOWNLOAD
 
 document.getElementById("downloadBtn").onclick=function(){
 
  if(!jpgURL)return;
 
  const link=document.createElement("a");
+
  link.href=jpgURL;
  link.download=jpgName;
+
  link.click();
+
 };
+
+// FULL RESET
 
 document.getElementById("resetBtn").onclick=function(){
 
- if(originalURL)URL.revokeObjectURL(originalURL);
- if(jpgURL)URL.revokeObjectURL(jpgURL);
+ destroyCropper();
+
+ clearURLs();
 
  selectedFile=null;
- originalURL=null;
- jpgURL=null;
+ croppedCanvas=null;
 
  fileInput.value="";
+
  originalPreview.removeAttribute("src");
- originalPreview.style.display="none";
- fileInfo.innerHTML="";
+ originalPreview.onload=null;
+
+ cropContainer.style.display="none";
+
+ fileInfo.textContent="";
+ resultInfo.textContent="";
  status.textContent="";
+
+ resultPreview.removeAttribute("src");
+
  convertBtn.disabled=true;
+ applyCropBtn.disabled=true;
+ resetCropBtn.disabled=true;
+
  resultCard.style.display="none";
 
  quality.value=90;
+
  document.getElementById("qualityValue").textContent="90%";
+
 };
+
 </script>
 
 </body>
