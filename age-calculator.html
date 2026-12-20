@@ -4,8 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Age Calculator - SmartTools</title>
+<title>Free Age Calculator & Age Comparison Tool | SmartTools</title>
+<meta name="description" content="Calculate your exact age in years, months and days, find your age on any date, and compare ages of two people with SmartTools free online age calculator.">
 
+<meta name="keywords" content="age calculator, age comparison calculator, calculate age on any date, exact age calculator, date of birth calculator, age difference calculator, online age calculator">
+
+<link rel="canonical" href="https://smarttoolsweb.github.io/smarttools/age-calculator.html">
+
+<meta property="og:title" content="Free Age Calculator & Age Comparison Tool | SmartTools">
+<meta property="og:description" content="Calculate exact age, age on any date, compare two people's ages and find the exact age difference with SmartTools.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smarttoolsweb.github.io/smarttools/age-calculator.html">
 <style>
 *{
  box-sizing:border-box;
@@ -128,6 +137,40 @@ button{
  font-size:12px;
  margin-top:22px;
 }
+  .info{
+ background:#f5f5ff;
+ padding:16px;
+ border-radius:12px;
+ margin-top:20px;
+ font-size:14px;
+ line-height:1.8;
+}
+
+.info h2{
+ font-size:19px;
+ margin-bottom:10px;
+ color:#202437;
+}
+
+.info h2:not(:first-child){
+ margin-top:18px;
+}
+
+.info h3{
+ font-size:15px;
+ margin-top:14px;
+ margin-bottom:6px;
+ color:#6258e8;
+}
+
+.info p{
+ margin-bottom:8px;
+}
+
+.info ul{
+ padding-left:20px;
+ line-height:1.8;
+}
 </style>
 </head>
 
@@ -135,8 +178,12 @@ button{
 
 <div class="container">
 
-<h1>Age Calculator</h1>
-<p class="subtitle">Calculate your exact age easily</p>
+<h1>Free Online Age Calculator</h1>
+
+<p class="subtitle">
+Calculate your exact age in years, months and days.
+Find your total days lived and time remaining until your next birthday.
+</p>
 
 <label for="dob">Enter Your Date of Birth</label>
 <input type="date" id="dob">
@@ -144,6 +191,18 @@ button{
 <button class="calculate" onclick="calculateAge()">
 Calculate Age
 </button>
+  <div class="custom-date">
+<label for="targetDate">Calculate Age on Any Date</label>
+<input type="date" id="targetDate">
+    <button type="button" class="calculate" onclick="calculateAgeOnDate()">
+Calculate Age on Selected Date
+    </button>
+</div>
+
+<div id="customResult" class="birthday" style="display:none;">
+<strong>Age on Selected Date</strong>
+<p id="customAge"></p>
+</div>
 
 <p class="error" id="error"></p>
 
@@ -188,7 +247,82 @@ Calculate Age
 <button class="reset" onclick="resetCalculator()">
 Reset
 </button>
+<div class="info">
 
+<div class="info">
+
+<h2>About Age Calculator</h2>
+
+<p>
+SmartTools Age Calculator is a free online tool that calculates your exact age using your date of birth. You can calculate your age in years, months and days, find your age on any selected date, and compare the ages of two people. It also displays your total days lived and the time remaining until your next birthday.
+</p>
+
+<h2>Features of Age Calculator</h2>
+
+<ul>
+<li>Calculate exact age in years, months and days.</li>
+<li>Calculate your age on any past or future date.</li>
+<li>Compare the ages of two different people.</li>
+<li>Find the exact age difference in years, months and days.</li>
+<li>Calculate your total days lived.</li>
+<li>Find the days remaining until your next birthday.</li>
+<li>Simple interface that works directly in your browser.</li>
+</ul>
+
+</div>
+</div>
+  <div class="info">
+
+<div class="info">
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>1. How does an age calculator work?</h3>
+<p>It calculates your exact age by comparing your date of birth with a selected date.</p>
+
+<h3>2. Can I calculate my age on any date?</h3>
+<p>Yes, you can select any past or future date after your date of birth to find your age on that date.</p>
+
+<h3>3. Can I compare the ages of two people?</h3>
+<p>Yes, enter two dates of birth to calculate both ages and find their exact age difference.</p>
+
+<h3>4. Does this calculator show age in years, months and days?</h3>
+<p>Yes, it displays your exact age in years, months and days.</p>
+
+<h3>5. Can I calculate my next birthday?</h3>
+<p>Yes, the calculator shows how many days remain until your next birthday.</p>
+
+<h3>6. Is this age calculator free?</h3>
+<p>Yes, SmartTools Age Calculator is free to use.</p>
+
+<h3>7. Is my date of birth uploaded to a server?</h3>
+<p>The supplied calculator code performs calculations directly in your browser and contains no explicit date-of-birth upload feature.</p>
+
+</div>
+  </div>
+  <div class="info">
+
+<h2>Age Comparison Calculator</h2>
+
+<p>Enter two dates of birth to compare ages and find the exact age difference.</p>
+
+<label for="dob1">Person 1 Date of Birth</label>
+<input type="date" id="dob1">
+
+<label for="dob2" style="margin-top:15px;">Person 2 Date of Birth</label>
+<input type="date" id="dob2">
+
+<button type="button" class="calculate" onclick="compareAge()">
+Compare Ages
+</button>
+
+<div id="comparisonResult" class="birthday" style="display:none;">
+<p id="person1Age"></p>
+<p id="person2Age"></p>
+<strong id="ageDifference"></strong>
+</div>
+
+  </div>
 <p class="footer">SmartTools • Simple & Useful Tools</p>
 
 </div>
@@ -310,11 +444,222 @@ function calculateAge(){
 
  result.style.display="block";
 }
+function calculateAgeOnDate(){
 
+ const dobValue = dobInput.value;
+ const targetValue = document.getElementById("targetDate").value;
+
+ const customResult = document.getElementById("customResult");
+ const customAge = document.getElementById("customAge");
+
+ customResult.style.display = "none";
+
+ if(!dobValue){
+  alert("Please enter your date of birth first.");
+  return;
+ }
+
+ if(!targetValue){
+  alert("Please select a date.");
+  return;
+ }
+
+ const dobParts = dobValue.split("-").map(Number);
+ const targetParts = targetValue.split("-").map(Number);
+
+ const birth = new Date(dobParts[0],dobParts[1]-1,dobParts[2]);
+ const target = new Date(targetParts[0],targetParts[1]-1,targetParts[2]);
+
+ if(target < birth){
+  alert("Selected date cannot be before your date of birth.");
+  return;
+ }
+
+ let years = target.getFullYear() - birth.getFullYear();
+
+ if(addYearsClamped(birth,years) > target){
+  years--;
+ }
+
+ let anchor = addYearsClamped(birth,years);
+ let months = 0;
+
+ while(months < 11){
+
+  const nextMonth = new Date(
+   anchor.getFullYear(),
+   anchor.getMonth()+1,
+   1
+  );
+
+  const nextDate = new Date(
+   nextMonth.getFullYear(),
+   nextMonth.getMonth(),
+   Math.min(
+    anchor.getDate(),
+    daysInMonth(nextMonth.getFullYear(),nextMonth.getMonth())
+   )
+  );
+
+  if(nextDate > target) break;
+
+  anchor = nextDate;
+  months++;
+ }
+
+ const days = Math.floor((target-anchor)/86400000);
+
+ customAge.textContent =
+ years+" Years, "+months+" Months, "+days+" Days";
+
+ customResult.style.display = "block";
+            }
+  function compareAge(){
+
+ const dob1 = document.getElementById("dob1").value;
+ const dob2 = document.getElementById("dob2").value;
+
+ const result = document.getElementById("comparisonResult");
+
+ result.style.display = "none";
+
+ if(!dob1 || !dob2){
+  alert("Please enter both dates of birth.");
+  return;
+ }
+
+ const today = new Date();
+ today.setHours(0,0,0,0);
+
+ const p1 = dob1.split("-").map(Number);
+ const p2 = dob2.split("-").map(Number);
+
+ const birth1 = new Date(p1[0],p1[1]-1,p1[2]);
+ const birth2 = new Date(p2[0],p2[1]-1,p2[2]);
+
+ if(birth1 > today || birth2 > today){
+  alert("Date of birth cannot be in the future.");
+  return;
+ }
+
+ function getAge(birth){
+
+  let years = today.getFullYear()-birth.getFullYear();
+
+  if(addYearsClamped(birth,years)>today){
+   years--;
+  }
+
+  let anchor = addYearsClamped(birth,years);
+  let months = 0;
+
+  while(months<11){
+
+   const nextMonth = new Date(
+    anchor.getFullYear(),
+    anchor.getMonth()+1,
+    1
+   );
+
+   const nextDate = new Date(
+    nextMonth.getFullYear(),
+    nextMonth.getMonth(),
+    Math.min(
+     anchor.getDate(),
+     daysInMonth(nextMonth.getFullYear(),nextMonth.getMonth())
+    )
+   );
+
+   if(nextDate>today) break;
+
+   anchor=nextDate;
+   months++;
+  }
+
+  const days=Math.floor((today-anchor)/86400000);
+
+  return {years,months,days};
+ }
+
+ const age1=getAge(birth1);
+ const age2=getAge(birth2);
+
+const olderBirth = birth1 < birth2 ? birth1 : birth2;
+const youngerBirth = birth1 < birth2 ? birth2 : birth1;
+
+const totalDays = Math.floor(
+ (youngerBirth-olderBirth)/86400000
+);
+
+let diffYears = youngerBirth.getFullYear()-olderBirth.getFullYear();
+
+if(addYearsClamped(olderBirth,diffYears)>youngerBirth){
+ diffYears--;
+}
+
+let diffAnchor = addYearsClamped(olderBirth,diffYears);
+let diffMonths = 0;
+
+while(diffMonths<11){
+
+ const nextMonth = new Date(
+  diffAnchor.getFullYear(),
+  diffAnchor.getMonth()+1,
+  1
+ );
+
+ const nextDate = new Date(
+  nextMonth.getFullYear(),
+  nextMonth.getMonth(),
+  Math.min(
+   diffAnchor.getDate(),
+   daysInMonth(nextMonth.getFullYear(),nextMonth.getMonth())
+  )
+ );
+
+ if(nextDate>youngerBirth) break;
+
+ diffAnchor=nextDate;
+ diffMonths++;
+}
+
+const diffDays = Math.floor(
+ (youngerBirth-diffAnchor)/86400000
+);
+
+const older = birth1<birth2 ? "Person 1" :
+              birth2<birth1 ? "Person 2" :
+              "Both are the same age";
+ document.getElementById("person1Age").textContent =
+ "Person 1: "+age1.years+" Years, "+age1.months+" Months, "+age1.days+" Days";
+
+ document.getElementById("person2Age").textContent =
+ "Person 2: "+age2.years+" Years, "+age2.months+" Months, "+age2.days+" Days";
+
+document.getElementById("ageDifference").textContent =
+ older+
+ "\nAge Difference: "+
+ diffYears+" Years, "+
+ diffMonths+" Months, "+
+ diffDays+" Days"+
+ " ("+totalDays.toLocaleString("en-IN")+" Total Days)";
+
+ result.style.display="block";
+  }
 function resetCalculator(){
- dobInput.value="";
- document.getElementById("result").style.display="none";
- document.getElementById("error").textContent="";
+
+ dobInput.value = "";
+
+ document.getElementById("targetDate").value = "";
+ document.getElementById("customResult").style.display = "none";
+
+ document.getElementById("dob1").value = "";
+ document.getElementById("dob2").value = "";
+ document.getElementById("comparisonResult").style.display = "none";
+
+ document.getElementById("result").style.display = "none";
+ document.getElementById("error").textContent = "";
+
 }
 
 </script>
